@@ -678,3 +678,115 @@ still 0** — run 17 did substantial worthwhile work (a backlog project executed
 item, that is the first of the two consecutive empty runs; a second empty run
 triggers the stop condition (log, push, PushNotification John that the queue is
 exhausted, disable trigger `trig_0122USPQjKHiBm1L1aRzvLuc`).
+
+## 2026-12-11, run 18 (commits 51d25f6f, 8a83963a, 9cff2aac, e274fae4, bdb3702a)
+
+- **Sync.** `git fetch origin` → up to date at `17af9e05` (run-17 head). `git
+  fetch upstream master` → **upstream advanced `5cede185`→`7e4d0786`** (20
+  commits, 29 files, +1460/−130) — the first new upstream work since run 16.
+  The whole run is an upstream-sync pass, cherry-pick/port-contents only (never
+  merge the unrelated history), auditing graded claims and hand-verifying every
+  citation, recording fork corrections as dated notes.
+- **Stage 1 (`51d25f6f`).** Ported upstream's AF_ROUTE firing-status correction
+  into `findings/kernel/af_route_leak_status.md` (UPDATE banner + a dated fork
+  note grading it honestly) and **rewrote D14** in
+  `EXPLOIT_CODE_REVIEW_2026-12-11.md`. **Integrity correction:** run 17's D14
+  concluded the AF_ROUTE leak was "sanitized on 14.00 regardless of header size."
+  Upstream commit `56298118` / issue #357 published committed bytes showing the
+  over-read **DOES fire** read-only with the firing recipe (oversized RTA_DST
+  `sa_len=0x58`, `HDR=0x98`, `rtm_addrs=0x41`). The run-17 D14 note stands in the
+  log as written (history not rewritten); D14 and the af_route doc were corrected
+  forward. The fork's `kernel_kaslr_leak` builds the *non-firing* variant (HDR=92,
+  normal DST, `rtm_addrs=0x59`) → behaviour-changing reconstruction, document not
+  fix. Also appended upstream SESSION §16.20–16.22 (five-boot byte verification,
+  207→23 kill recount, why 14.10 can't be emulated) with a fork provenance note.
+- **Stage 2 (`8a83963a`).** Ported upstream's kernel-decomp-manifest tooling:
+  `tools/verify_kernel_decomp_manifest.py`, `tests/test_kernel_decomp_manifest.py`,
+  `details/kernel-decomp/MANIFEST.csv` (417 rows) + README + cross-dir review.
+  Verified all 417 manifest paths exist on disk (0 missing); registered the test
+  in both gate files (sorted).
+- **Stage 3 (POC + README reconciliation, this continuation).**
+  - `9cff2aac` — ported upstream's **POC 11 (namedobj heap-spray 557/558)** with
+    a dated fork banner: grade **[M]→[R]** (the create/delete/reclaim confirmation
+    is live-UDP telemetry = this fork's `[REPORTED]`, DISCOVERIES L95/L96/L124; the
+    §2–§5 decomp layout + addrs `0x..ceee40/fc0` + zone `0x..82aca850` are `[I]`
+    and **not in this fork's corpus** — `HANDOFF_2026-12-05.md:107` shows the
+    source on an external `M:\` path). Added a README index subsection + FORK_NOTES
+    item 4.
+  - `e274fae4` — **chain docs sync.** 3-way merged `00-FULL-CHAINS-RANKED.md` and
+    `CHAIN.md` (took upstream's AF_ROUTE-slide body, re-applied the fork banners
+    upstream dropped: IPMI-H5 tested-blocked + [PROVEN] local-14.00 getpid). Then
+    verbatim-ported `09-sysctl-oid-krw-delivery.md` + `chain-01..chain-09`
+    (run-16 central-FORK_NOTES model). A red-flag scan confirmed every change is
+    the AF_ROUTE-slide correction only — no re-assertion of a fork-downgraded
+    claim (IPMI H5 stays untested/blocked, Worker-hijack stays [R]). FORK_NOTES
+    item 2 broadened to all chains now carrying "bench-proven".
+  - `bdb3702a` — **README r229834 conflation fixed + AF_ROUTE 14.00 grade
+    reconciled.** README's honest-status line said "the AF_ROUTE stack leak was
+    patched in Sony build r229834" — wrong: r229834 is the CVE-2026-3038 PF_ROUTE
+    *overflow* patch (DISCOVERIES L114, STATUS.md L16); the read-only RTA_AUTHOR
+    over-read is reported to still fire. Corrected inline (dated), keeping the true
+    "KASLR not yet solved on 14.00" headline. **Integrity follow-up on e274fae4:**
+    the ported chains present "[R] five cold boots / PR #365 37/37 re-verified" as
+    fact, but the fork's committed verdict
+    (`findings/ISSUE_357_1400_RTM_GET_VERDICT_2026-12-11.md`, DISCOVERIES L60) is
+    narrower — **only boot A is byte-verified (grade S); B–E / five-boot / absolute
+    slides are reporter-asserted** (B–E have no reply hex, truncated hashes, host
+    logs absent from this tree). Added **FORK_NOTES item 5** to govern the chains'
+    wording centrally and tightened the af_route fork note (its own "five
+    SHA-256-verified" line overstated → grade-S-for-boot-A / [R]-for-the-rest).
+- **Reconnaissance that de-risks the next run (read-only, no edits).**
+  - **`exploit/*.js`: the fork is STRICTLY AHEAD — port NOTHING from upstream.**
+    The `HEAD..upstream` "new" lines in `kernel.js` are the *pre-fix/buggy*
+    versions of exactly what run 17 fixed: wrong KERN_OFFSETS
+    (`0x1E3B510`/`0x15B9E38`…), wrong `thr_param + 68` rtp, and `Number(...)` sites
+    the fork converted to BigInt. `boot.js` (run-16 POC batch validation) and
+    `rop.js` (run-16 ROP length guard) are also fork-ahead. The uniform 2-line
+    header change is upstream pointing to the **gitignored `CLAUDE.md`** while the
+    fork correctly points to the committed `CONTRIBUTING.md`. A bulk
+    `git checkout upstream -- exploit/*.js` would REVERT the fork's fixes and break
+    `test_kernel_js_static_fixes.py` / `test_poc_batch_validation.py` /
+    `test_rop_chain_bounds.py`. Upstream has **no new exploit functionality** the
+    fork lacks.
+  - **P6 is DONE.** `AGENT_PROMPT.md` / `AI_HANDOFF_PROMPT.md` already carry dated
+    2026-12-11 notes repointing from gitignored `CLAUDE.md` to committed
+    `CONTRIBUTING.md` / `findings/DEAD_ENDS.md` and fixing the stale repo name;
+    upstream still points to `CLAUDE.md` + the old name. The residual "CLAUDE.md"
+    mentions in the fork are intentional (inside those dated notes).
+
+Gate on every commit this run: `verify_offline` (py3 + py3.11) rc=0 (637→643
+after Stage 2), `tests.test_offline_verification` ok, `readme_claims_audit` /
+`discoveries_audit` / `kernel_symbol_crosscheck` / `link_audit` /
+`scrub_check --staged` all rc=0.
+
+**Exact next step for run 19 (upstream sync NOT finished — remaining items).**
+Do the normal sync step first (`git fetch upstream master`; if HEAD moved past
+`7e4d0786`, evaluate the new commits). Then finish the `7e4d0786` reconciliation,
+all read-only-verified as genuinely upstream-new (fork NOT already ahead):
+  1. **`findings/state/DISCOVERIES.md`** — 201-line `HEAD..upstream` delta, MIXED
+     (fork has its own `[REPORTED]` rows upstream lacks; upstream has new rows).
+     Careful 3-way merge, gated by `discoveries_audit --check`. Do NOT bulk-checkout.
+  2. **Small mixed doc deltas** — `details/STATE.md` (4), `findings/state/STATE.md`
+     (12), `STATUS.md` (21), `KRECON-14.10-RESULTS.md` (9), `TODO.md` (26),
+     `CONTRIBUTORS.md` (4), `findings/GOLD_VECTORS_2026-10-19.md` (2),
+     `findings/2026-10-25/README.md` (6), `insane_ideas_BANK_2026-12-07.md` (2),
+     `probes/INDEX.md` (1), `tools/README.md` (17), `tools/pup14/README.md` (2).
+     Diff each; take upstream-new content, preserve fork-ahead content, dated notes
+     where a claim is sharpened. `CONTRIBUTING.md` (35) — fork HAS it, upstream may
+     have changed/removed it; check direction before touching.
+  3. **Three new upstream bench scripts** — `tools/tests/afroute_diff.js` (+49),
+     `kills_census.js` (+68), `verify_1400_five.js` (+110), and the
+     `test_p900_sys622_logic.js` (14) delta. Decide whether to port as
+     `skipUnless(node)`-guarded evidence/regression tests (consistent with the
+     fork's node-guarded tests) or leave referenced-only. NB `verify_1400_five.js`
+     is already cited by the af_route doc; if ported, honor FORK_NOTES item 5
+     (grade S / boot-A-only; it checks bytes the fork does not hold for B–E).
+  4. **`exploit/*.js`: confirm fork-ahead and port nothing** (already analyzed;
+     just re-confirm `arw.js`'s 4-line delta is header + run-17 getterPairs).
+**Stop-condition counter: still 0** — run 18 did substantial worthwhile work (a
+real upstream sync across 5 commits + an integrity catch on the AF_ROUTE grade).
+The queue is NOT exhausted (upstream-sync items 1–3 above remain). Only if a
+future run finds no new upstream commit AND no fresh offline item do the two
+consecutive empty runs begin; a second empty run triggers the stop condition
+(log, push, PushNotification John that the queue is exhausted, disable trigger
+`trig_0122USPQjKHiBm1L1aRzvLuc`). Upstream sync stays cherry-pick/port-only.
