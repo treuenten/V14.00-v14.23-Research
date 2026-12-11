@@ -107,20 +107,41 @@ read it and 137 docs cite it, so deleting it would break CI.
 - Caught and fixed a Python 3.12-only nested f-string before it reached CI
   (CI runs 3.10/3.11); the suite now verified on 3.11 and compiled on 3.10.
 
+## 2026-12-11, run 5 (`1c20f11`)
+
+- **P2 part 1 done: DISCOVERIES.md runtime rows graded.** All 88 rows whose
+  source is a console result now start with a dated grade: PROVEN 8, PARTIAL 12,
+  CONTRADICTED 1, REPORTED 67. New `tools/discoveries_audit.py` (+ 13 tests,
+  in `verify_offline`) pins each grade to the raw beacon lines and fails on a
+  retag or on a new runtime row without an audit entry. Write-up:
+  `findings/DISCOVERIES_AUDIT_2026-12-11.md`.
+- Why so many REPORTED: from 12-04 on, results came back by UDP or console
+  notification and neither was committed. The beacons only show each fire
+  happened (`POC ret=0x0`, PID verdicts).
+- **Contradicted:** the "swap early_string/early_dash improves hit rate" row.
+  All 82 swapped-order boots in the Dec 1-7 logs ended without a PID verdict;
+  all 228 PID verdicts came from the original order. The 400-pair "WINNER at
+  342/344" row is an artifact of calibration (WINNER moves with it), and no
+  400-pair boot reached a PID.
+- Best backed: the route-socket rows (fd 16, 892-byte write, 272-byte reply
+  with version 5 / type 4 / addrs 0x37 in the dumped words). One number is off:
+  the rt_msghdr row says 496 after the fix, the log shows 380 (0x17c).
+- Five row-vs-row contradictions listed in the write-up for the owner
+  (EVF race vs fd-16 bug, the two RWX rows, the two MAP_FIXED rows, thr_create
+  vs threadless, collab KASLR leak vs no-AUTHOR replies).
+- Careful: the 12-04 route-reply HEXDUMP words include the console's link-layer
+  address after the interface name. Already public upstream; the audit doc does
+  not quote it.
+
 ### Next candidates
 
-- P2: extend the raw-capture audit to the 22 "live UDP" rows of
-  DISCOVERIES.md (and its other rows), STATE.md, JAILBREAK_CHAIN_14_10.md and
-  PS5-FW-14.10-Jailbreak-Status-Report.md headline sections.
-- P3: exploit/ offset+calibration cross-check tool and a read of arw.js/rop.js.
+- P2 part 2: STATE.md headline claims, `JAILBREAK_CHAIN_14_10.md` and
+  `PS5-FW-14.10-Jailbreak-Status-Report.md`, same method (raw lines only, dated
+  tags, a pinned check). Start with the status report's top table.
+- P3: exploit/ key-set check (every unguarded `impl.X` read exists for each
+  calibrated firmware), then a read of arw.js / rop.js / call.js / payload.js.
 - P5: cross-check findings/kernel/*.md against kernel-14.22-function-names.tsv.
-- P6 (maintainer): AGENT_PROMPT.md / AI_HANDOFF_PROMPT.md still cite the
-  gitignored CLAUDE.md.
-
-### Next candidates
-
-- `AGENT_PROMPT.md` / `AI_HANDOFF_PROMPT.md` still direct agents to CLAUDE.md
-  for dead ends and the probe template, and AI_HANDOFF names an old repo URL.
-  These are the maintainer's agent prompts, so propose rather than rewrite:
-  point to `findings/DEAD_ENDS.md` and `CONTRIBUTING.md#writing-probes`.
-- Claim-vs-capture cross-checks of recent findings against `details/`.
+- P6 (maintainer): `AGENT_PROMPT.md` / `AI_HANDOFF_PROMPT.md` still send agents
+  to the gitignored CLAUDE.md for dead ends and the probe template, and
+  AI_HANDOFF names an old repo URL. Propose pointing to `findings/DEAD_ENDS.md`
+  and `CONTRIBUTING.md#writing-probes`; do not rewrite.
