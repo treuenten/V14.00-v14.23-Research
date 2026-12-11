@@ -25,7 +25,7 @@ no new captures: every change is documentation, tooling or code reading.
   closed it on 2026-12-09 (hypothesis C). No task was opened, closed or regraded.
 - Offline suite: 545 tests OK (8 skipped); scrub check clean.
 
-## 2026-12-11, run 2
+## 2026-12-11, run 2 (`3c1ecdc`)
 
 - Merged three new upstream commits (#358, #360, #361) into the branch. No
   conflicts; the scrub check stays clean on the new files.
