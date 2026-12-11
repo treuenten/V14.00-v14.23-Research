@@ -983,3 +983,68 @@ PushNotification John that the offline queue is exhausted, and disable trigger
 substantial worthwhile work (new consistency tool + test + report + 4 real
 corrections, one tool-surfaced). Never fabricate a console result or invent
 make-work to keep the queue alive.
+
+---
+
+## Run 21 — 2026-12-11 (console test handoff guide — owner-requested)
+
+**Sync.** origin `claude/quirky-hamilton-si5hh5` and `upstream/master` both unchanged
+(`ea38d235` / `e7f02fe5`); nothing to merge; working tree clean.
+
+**This run served a live owner request** that is also substantial offline work: John asked
+for an extremely thorough console-test plan he can hand to a **new session** to guide him
+through on-device testing. (He first asked whether "we" should do console tests; I declined —
+this session is offline-only by directive and has no console — and offered to prepare the run
+instead, which he accepted.) Building the plan is the run's substantial work; counter stays 0.
+
+**Method (workflow + hand-verification).** Ran a 7-agent survey workflow (one reader per
+exploit-chain subsystem: capture infra, WebKit foothold, native exec/ROP, AF_ROUTE KASLR
+leak, kernel R/W, offsets/KASLR slide, graded console-blocked inventory) to gather exact
+marker strings, pre-registered predictions, current grades and file:line citations (0 agents
+errored/empty). Per John's rule I then **hand-verified every load-bearing citation** against
+the tree before writing it: host.py CLI (`exploit/host/host.py:447-459`), the getpid-PROVEN
+capture (`beacons_20261207_192754.log:40,43,49`), the marker lines in `boot.js`/`core.js`/
+`arw.js`/`kernel.js`, the D14 non-firing-vs-firing recipe (`EXPLOIT_CODE_REVIEW…:390-412`),
+the R/W gates (`kernel_rw_gap_audit…:12-13`), POC 06's clean-run chain, and the README grade
+set. Survey output saved at `/tmp/claude-0/s/597385993623/scratchpad/survey_parsed.json`.
+
+**Layout realities uncovered (and baked into the guide so paths are correct):** the chain is
+`exploit/` served by `exploit/host/host.py` — there is **no** `zig-userland/` dir here; the
+runbook's `F:\zigexploit\zig-userland` + `scripts/preflight.py|history.py|triage_run.py` are
+the owner's **host-side copy**, not committed. The gap-audit/runbook `kernel-exploits/*.md`
+analysis docs live under `findings/kernel/` in this tree; the staged `staged_ipmi_abi_probe.js`
+and `check_poc.js` are **host-copy-only** (not committed) — the guide says so rather than
+pointing at a non-existent path.
+
+**Deliverable:** `findings/CONSOLE_TEST_HANDOFF_2026-12-11.md` (251 lines). Orients a guiding
+session (guide-only, never fabricate, [PROVEN] only with a committed raw log), gives the
+marker glossary + fast-classification table, and lays out **honest readiness tiers**: T1
+WebKit getpid [PROVEN] (re-confirm/extend 14.10), T2/T3 foothold cold-boot reclaim rate,
+T4 syscall batch + UDP exfil (claim C) — all runnable now; then the **GATED** T5 AF_ROUTE
+KASLR (shipped build is the D14 non-firing recipe; firing recipe HDR 0x98 / DST sa_len 0x58 /
+rtm_addrs 0x41 needs an offline reconstruction first) and T6 kernel R/W (gates empty; IPMI-622
+ABI wrong). Per-phase actions / pre-registered predictions / outcome→grade, the capture-and-
+commit workflow, and a verified source map.
+
+**One gate fix worth noting:** the first draft's Phase-E anchor line pasted two in-window
+absolutes (`0xffffffff83b5c310` + `0xffffffff80210000`), which `rva_base_crosscheck` counted
+as a 7th multi-value line, breaking the run-20 RVA report-sync test (pins "6 multi"). Reworded
+the line to cite the anchor by RVA + low32 only (no in-window absolute), restoring 28/0/12/6
+and leaving the run-20 report untouched.
+
+**Gate (all green).** verify_offline **662** OK on py3.10 (skipped=6) and py3.11 (skipped=8);
+rva_base_crosscheck `--check` 28/0/12/6; readme / discoveries (88 runtime rows, unchanged) /
+link / kernel-symbol / name-addr audits rc=0; scrub `--staged` clean.
+
+**Commit `9d01da35`** (1 file, +251). Pushed to `origin/claude/quirky-hamilton-si5hh5`.
+
+**Exact next step for run 22.** Normal sync first. If the owner reports back from a console
+session with committed beacon logs, the highest-leverage offline follow-ups are: (a) ingest a
+new getpid capture and re-confirm/extend [PROVEN]; (b) settle claim G's reclaim-rate wording
+from a committed cold-boot log; (c) move claim C rows on a committed UDP-exfil capture. The
+two code-reconstruction items the handoff marks GATED are the next *offline* projects if no
+captures arrive: build the AF_ROUTE **firing recipe** (D14) and correct the **IPMI-622 ABI**
+(`kernel_rw_gap_audit…:28-32`) — each with a Node repro + regression test, minimal diff, and
+documented-not-run until a console confirms, per John's rules. **Counter after run 21: still
+0** — run 21 produced a substantial, verified deliverable the owner asked for. Never fabricate
+a console result or invent make-work to keep the queue alive.
