@@ -497,21 +497,53 @@ static-audit's constant-coverage gap and synced the one new upstream commit.
 Gate on every commit: `verify_offline` (py3.13 + py3.11),
 `tests.test_offline_verification` 5/5, `readme_claims_audit` /
 `discoveries_audit` / `link_audit` / `kernel_symbol_crosscheck` /
-`scrub_check --staged` all green. HEAD ==
-`origin/claude/quirky-hamilton-si5hh5` == `dc2895a5`.
+`scrub_check --staged` all green.
 
-**Exact next step for the next run (begin P5):** extend
-`tools/kernel_symbol_crosscheck.py` to a NAME<->ADDRESS consistency check.
-Scoping done this run: that tool already resolves address references
-(`func_0x<hex>`, `sub_<HEX>`) against `findings/kernel-14.22-function-names.tsv`
-(42 exact, 0 drift) and already hand-pins a few `name @ 0xaddr` claims in
-`UNRESOLVED_ADDRS`. `findings/kernel/*.md` is mostly raw disassembly, so a blind
-`<name> 0x<addr>` scan is almost all branch targets (`call` / `je` / `jmp`), not
-"name = addr" assertions - a naive scan would be nearly all false positives. The
-low-noise extension: scan for the tsv's OWN canonical names appearing next to an
-address and verify the address is the tsv's address for that name (reuses the
-tool's existing `by_name` map; flags only genuine name/address contradictions
-inside the tsv vocabulary). Measure the hit count first; if there are zero
-genuine mismatches, land it as a regression guard like the existing 0-drift
-address check, with tests registered in both manifests. Upstream sync stays
-cherry-pick-only.
+Later commits this run: `f63abcb4` (this log entry) and `0b6b5883` (the P5 work
+below). HEAD == `origin/claude/quirky-hamilton-si5hh5` == `0b6b5883`.
+
+### P5 begun (same run) - `0b6b5883`
+
+Ran the name<->address scoping measurement promised above (read-only scripts in
+the scratchpad) and acted on what it found.
+
+- **Name<->address axis (tsv canonical names): empty.** No `findings/kernel/*.md`
+  line binds a tsv canonical function name to an address, so there is nothing to
+  cross-check on that axis - the docs use *descriptive* labels (e.g.
+  `rtsock_msg_buffer`, `pn_fileno`), not the table's canonical names. Measuring
+  first avoided building a zero-signal tool.
+- **Prose address claims: mostly not safely tsv-checkable.** The 33 prose
+  `name<->addr` bindings outside the `func_/sub_` tokens the tool already covers
+  are dominated by (a) `func_0xADDR(arg)` call-arg captures, (b) ioctl / sysctl
+  request codes that merely look like `0x8...` addresses (`0x80308217`,
+  `0x80084803`, FIONBIO `0x8004667E`, `0x80048002`), and (c) data symbols
+  (`prison0`, `rootvnode`, `allproc`, `__stack_chk_guard`, `condvar`) correctly
+  absent from a *function* table. The tsv is 14.22-only while these docs mix
+  firmware versions, so a blind prose check would flag cross-firmware and
+  data-symbol artifacts, not drift. The existing `func_/sub_` token scope is the
+  right mechanism.
+- **One genuine, firmware-independent finding, documented + pinned:** the 8-byte
+  `dce_close` stub is cited at two different 14.22 addresses -
+  `findings/state/DISCOVERIES.md` `0xffffffff808a1c90` vs the detailed decomp
+  `findings/kernel/dce_hid_analysis_2026-12-07.md` `0xffffffff808a1ce0`. Both sit
+  in a table gap (`0x808a14bd`..`0x808a32b0`), so the table cannot adjudicate;
+  but internal arithmetic can - `0x808a1c90` is `0x250` (592) B into the 667-byte
+  `dce_open` at `0x808a1a40` (interior to dce_open, not a separate entry),
+  whereas `0x808a1ce0` sits just past dce_open's end (`0x808a1cdb`) and is
+  consistent with the open/close/dispatch sequence. The authoritative 14.22 ELF
+  is uncommitted, so flagged, not rewritten: corrected the tool's `dce_close`
+  note (it had wrongly attributed `0x808a1c90` to dce_hid too), pinned the second
+  address `0x808a1ce0` in `UNRESOLVED_ADDRS` (both resolve non-exact, tests
+  green), regenerated the crosscheck report table, and added a dated note to the
+  DISCOVERIES row leaving its value in place. Also incidentally fixed the
+  crosscheck report's own mis-attribution of the dce_hid address.
+
+**Exact next step for the next run:** P5's documentation-consistency pass is
+substantively done (name<->address axis exhausted; the one real finding landed).
+Remaining low-noise P5 candidates, only if cheap: (1) the already-pinned
+`func_0xffffffff80991c10` DISAGREEMENT (fetch-from-user vs `fd_get_file_wrapper`)
+is console/IDA-dependent - leave documented; (2) nothing else surfaced. Move to
+**P7 repo hygiene** next: `link_audit --check` is clean (0 broken), so scan for
+stale dated headers / superseded status text beyond the known false positives,
+and regrade only with committed evidence + a dated note. Upstream sync stays
+cherry-pick-only (never merge the unrelated history).
