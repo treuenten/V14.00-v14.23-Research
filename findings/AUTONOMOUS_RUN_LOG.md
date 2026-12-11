@@ -873,22 +873,34 @@ every commit (`verify_offline` py3 + py3.11 rc=0, 643→650 tests; `scrub_check
   suite stays green. RE'd struct offsets stay `[REPORTED]` (console-dependent).
   Review doc updated with a "Run 19" coverage section.
 
-**Exact next step for run 20.** Upstream sync, P5, and the P3b `exploit/` review
-are all DONE; the fork is fully reconciled with `e7f02fe5` and every `exploit/`
-module has now been read (every clear static bug fixed with a repro+test; the
-console-dependent items D1–D15 + the run-19 RE'd-offset notes are documented, not
-changed, per John's rule). Do the normal sync first (`git fetch upstream master`;
-if it moved past `e7f02fe5`, evaluate/port the new commits with fork grading).
-Then the remaining backlog item is **P7 — repo hygiene**: `link_audit` is already
-green (no broken intra-repo links), so the work is stale dated headers / status
-lines that disagree with the current grade set (the TODO/DISCOVERIES audit prose
-is pinned; look for *un-pinned* docs whose headline predates a correction).
-**Stop-condition note:** the big blocker (kernel R/W, KASLR on 14.00) needs a
-console and cannot be advanced offline, so after P7 the offline queue is close to
-exhausted. Counter is **still 0** — run 19 did substantial worthwhile work
-(kernel-recon port + P5 tooling + reconciliation close + P3b completion). Run 20
-should do P7 if a real item exists; if run 20 AND run 21 both find no new upstream
-commit and no genuine fresh offline item, that is the two consecutive empty runs —
-then log it, push, PushNotification John that the offline queue is exhausted, and
-disable trigger `trig_0122USPQjKHiBm1L1aRzvLuc`. Upstream sync stays
-cherry-pick/port-only; never fabricate a console result to keep the queue alive.
+**P7 checked this run — no genuine item.** Before closing run 19 I ran the hygiene
+sweep: `link_audit --check` is green (no broken intra-repo links), and a grep of
+the whole tree for overstated headlines (`kernel r/w achieved|KASLR
+defeat(ed)/solved|jailbreak achieved|arbitrary kernel read/write confirmed`,
+excluding dated session records / the run log / `DEAD_ENDS.md`) found **nothing to
+fix**: every `KASLR defeat` / `kernel R/W` occurrence in the active docs is either
+a stage/goal name (the chains, `CHAIN.md`, `EXPLOIT_CHAIN_DESIGN.md`,
+`AGENT_PROMPT.md`) or explicitly negated ("all dead", "does not demonstrate", "not
+established", "a per-boot slide, not an absolute base, [R]/[M]"). The active status
+docs (`README`, `TODO`, `STATE`, `STATUS`, `DISCOVERIES`) are current and carefully
+graded. No stale headline contradicts the grade set, so no edit was made (forcing
+one would be make-work and risk inconsistency). The only `TODO.md` overstatement
+found was already fixed in `463b7430` this run.
+
+**Exact next step for run 20.** Upstream sync, P5, the P3b `exploit/` review, and
+the P7 hygiene check are all DONE; the fork is fully reconciled with `e7f02fe5`,
+every `exploit/` module has been read (clear static bugs fixed with repro+tests;
+D1–D15 + the RE'd-offset items documented, not changed, per John's rule), and the
+named backlog (P3b/P5/P6/P7) is now empty. The big blocker (kernel R/W, KASLR on
+14.00) needs a console and **cannot be advanced offline**, so the offline queue is
+effectively exhausted. Run 20: do the normal sync first (`git fetch upstream
+master`). **If upstream advanced past `e7f02fe5`,** evaluate/port the new commits
+with fork grading (cherry-pick/port-only) — that is real work, counter resets.
+**If upstream did NOT advance and there is no genuine fresh offline item,** run 20
+is the **first** empty run (set the counter to 1, say so in the log, push). If run
+21 is also empty, that is the two consecutive empty runs → log it, push,
+PushNotification John that the offline queue is exhausted, and disable trigger
+`trig_0122USPQjKHiBm1L1aRzvLuc`. **Counter after run 19: still 0** — run 19 did
+substantial worthwhile work (kernel-recon port + P5 tooling + reconciliation close
++ P3b completion + P7 check). Never fabricate a console result or invent marginal
+make-work to keep the queue alive.
