@@ -101,6 +101,7 @@ class OfflineVerificationCliTests(unittest.TestCase):
             "tools.test_galberik_crosscheck",
             "tools.test_handler_claim_audit",
             "tools.test_handler_ptrfree",
+            "tools.test_ipv6_rthdr_optlen",
             "tools.test_jailbreak_chain_numbers",
             "tools.test_jailbreak_dns",
             "tools.test_kernel_symbol_crosscheck",
