@@ -135,6 +135,7 @@ Memory mode script: `python scripts/set_memory_mode.py [half|full]`
 ### THREE WINNING PATHS
 **A (fastest):** mmap(RWX) PROVEN → forge SGDT → GDT base → kbase → write qa_flag (1 fire)
 **B (reliable):** shm_open PROVEN + any kernel ptr leak → lseek arithmetic → compute kbase
+*(2026-12-11: "PROVEN" in A and B rests on the claim-C syscall results, which have no committed capture; both are [REPORTED]. See the correction above the 2026-12-07 live results.)*
 **C (fallback):** forged RDTSC + timing oracle → 5 fires for binary search KASLR
 
 ## SESSION 2026-12-05 — EVF Race Decompilation Analysis

@@ -1,5 +1,14 @@
 # KRECON — Retail 14.10 Syscall-Surface Recon (live console)
 
+> **Correction 2026-12-11 [M]:** the beacon capture of this 2026-11-29 run is not
+> committed (the earliest committed console log is 2026-11-30), so the results
+> below are **[REPORTED]**. The one committed pivot KRECON run
+> (`details/console-logs/beacons_20261130_192516.log:3662-3675`) errored on every
+> probe (`NATIVE_RETURN_ADDRESS`). The kernel build string is independently
+> confirmed on 14.10, but through the ordinary `kern.version` sysctl from the Lua
+> entry (`details/phase1_identity_layout/04_kernel_surface_20261015_185213.txt:41`),
+> which is not a kernel memory read. See `findings/README_CLAIMS_AUDIT_2026-12-11.md`, claim E.
+
 *Executed 2026-11-29 20:06 EST, PS5 retail 14.10, WebKit chain (Galberik fork),
 pid 115, verdict delivered before recon ran. All probes read-only, batched
 into the pivot-pass ROP chain, results read back post-verdict from stage

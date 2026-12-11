@@ -21,28 +21,29 @@ WebKit userland exploitation, kernel attack-surface analysis, and a reproducible
 Legend: **[PROVEN]** demonstrated on a real console, **[ANALYSIS]** designed or decompiled but not yet run on hardware, **[REPORTED]** asserted in notes or external, **[CLOSED]** tested and ruled out.
 
 > [!NOTE]
-> **Evidence-grading audit (2026-12-11).** An offline re-check of the [PROVEN]
-> claims below against the *committed* raw captures found several overstated
-> relative to the raw data in this tree: some rest on captures that were never
-> committed (the ROP-chain syscall results and UDP exfil, the ~4 KB reclaim, the
-> cited KRECON pivot run, the USB HID descriptor), and some counts or firmware
-> labels are not borne out by the raw logs. The primitives with committed
-> beacons are real (getpid from the chain, the FontFace 192 B reclaim, the
-> style-oracle pointer reads, `/dev/hid`+`/dev/usbctl` reachability). Grades
-> below are **unchanged pending maintainer review**; see
-> [`findings/README_CLAIMS_AUDIT_2026-12-11.md`](findings/README_CLAIMS_AUDIT_2026-12-11.md)
-> and `python tools/readme_claims_audit.py` for the per-claim detail.
+> **Grades revised 2026-12-11.** Each claim below was re-checked against the raw
+> console captures *committed to this repository*. A claim keeps **[PROVEN]**
+> only when its raw beacons are in the tree, and is worded to what those beacons
+> show. Claims whose raw captures were never committed, or whose counts the raw
+> logs contradict, are now **[REPORTED]**. Per-claim evidence:
+> [`findings/README_CLAIMS_AUDIT_2026-12-11.md`](findings/README_CLAIMS_AUDIT_2026-12-11.md);
+> re-run with `python tools/readme_claims_audit.py --check`.
 
-### Proven on retail hardware
+### Proven on retail hardware (raw captures committed)
 
-- **[PROVEN] WebKit code execution on retail 14.00.** The chain fired six separate times in about 31 minutes on 2026-12-07 (19:32 to 20:04, 6 PID verdicts from 113 attempts) with real `getpid` verdicts (PIDs 91, 92, 175, 79, 80, 157). See [`findings/state/STATUS.md`](findings/state/STATUS.md) and the raw log [`details/console-logs/beacons_20261207_192754.log`](details/console-logs/beacons_20261207_192754.log).
-- **[PROVEN] Forged-vtable RIP control on 14.00.** A six-part plant walks oracle to client to self to vtable and returns cleanly through an attacker-planted `CSSFontFaceSet` client vtable slot. 16 clean controlled returns banked, survival jumps from roughly 8% walk-only to roughly 50% with the plant. See [`findings/state/STATE.md`](findings/state/STATE.md).
-- **[PROVEN] In-process arbitrary read on 14.00** via the CSS style-read oracle, used to read live function pointers out of `.data.rel.ro` vtables.
-- **[PROVEN] Real syscalls executing from the ROP chain on 14.00:** `shm_open(SHM_ANON)`, `mmap(RW)`, `mmap(PROT_RWX)`, `socket(AF_INET, SOCK_DGRAM)`, `sendto` (confirmed by actual UDP exfil data), `nanosleep`, and a PS5 notification request, all driven from the chain.
-- **[PROVEN] KRECON on retail 14.10.** Read-only recon through the ROP pivot read the kernel build string straight out of kernel memory: `r230171/releases/14.10 Sep 28 2026 02:18:33`, with zero kernel R/W used. See [`findings/state/KRECON-14.10-RESULTS.md`](findings/state/KRECON-14.10-RESULTS.md).
-- **[PROVEN] Worker-thread hijack for concurrency on 14.00** without `thr_new`: pre-sandbox Worker threads are located and their saved return address is redirected to run a ROP chain on `postMessage`.
-- **[PROVEN] Deterministic ~4 KB heap reclaim at a known address** on the 14.00 bench, giving an in-bounds fake `CSSFontFaceSet`.
-- **[PROVEN] FontFace UAF foothold:** a 192-byte `ArrayBuffer` reclaims the freed `CSSFontFace`; the engine writes two live heap pointers at `+0x58` and `+0x68` that script reads back. 100% reclaim on a known-good 14.10 board across 10 boots.
+- **[PROVEN] WebKit code execution on retail 14.00.** The chain pivots into a ROP chain that calls `getpid`, and each PID verdict pairs with a pivot result equal to that PID. Six fires in about 31 minutes on 2026-12-07 (19:32 to 20:04, 6 PID verdicts from 113 attempts; PIDs 91, 92, 175, 79, 80, 157), user agent `PlayStation 5/14.00`. Raw log: [`details/console-logs/beacons_20261207_192754.log`](details/console-logs/beacons_20261207_192754.log).
+- **[PROVEN] FontFace UAF foothold on 14.10:** a 192-byte `ArrayBuffer` reclaims the freed `CSSFontFace`, and the engine writes two live heap pointers at `+0x58` and `+0x68` that script reads back ([`tools/browser_runner/beacon_logs/beacons_20261103_174125.log`](tools/browser_runner/beacon_logs/beacons_20261103_174125.log); firmware per the capture headers). Reclaim is not reliable: 4 of 12 attempts hit in that log, and 18/18 in one warm session (`beacons_20261104_113237.log`, no cold-boot test).
+- **[PROVEN] In-process read of live vtable pointers on 14.00** via the CSS style-read oracle: 8 slots read on each of 3 ASLR slides at identical offsets ([`details/p818_fw1400_boundary_scan_20261118.txt`](details/p818_fw1400_boundary_scan_20261118.txt), a curated capture; firmware per its header). It reads mapped, readable regions (`.rodata` near the vtable pointer), not arbitrary addresses: libc `.text` and the GOT-transfer read fault.
+
+### Reported, not backed by committed raw captures
+
+These are documented in the notes, but the raw beacons that would show them are not in this repository, or the committed beacons contradict the stated counts. They may be real; they are not demonstrated here.
+
+- **[REPORTED] Controlled return through a planted `CSSFontFaceSet` client vtable slot on 14.00.** The committed raw evidence is one `R2-RIP2-AFTER` beacon in a curated excerpt of a two-layer plant ([`details/p659_fw1400_weakhashset_decode_20261117.txt`](details/p659_fw1400_weakhashset_decode_20261117.txt)). The planted slot holds a real engine function pointer, not an attacker-chosen target. A 14.10 poison control fires the same beacon with every slot poisoned, so the beacon alone does not show the planted slot was called. The earlier "16 returns" and "8% to 50%" figures have no committed raw data, and STATE.md itself revises the rate to 22/100 boots.
+- **[REPORTED] Native syscalls beyond `getpid` from the ROP chain on 14.00** (`shm_open`, `mmap` RW and RWX, `socket`, `sendto` with UDP exfil, `nanosleep`). No return values or UDP capture for these are committed. The RWX claim conflicts with the repository's own W^X findings. One chain-driven notification call returned 1 on 2026-11-30, in a log that records no firmware.
+- **[REPORTED] KRECON through the ROP pivot on 14.10.** The cited run's capture is not committed, and the one committed pivot KRECON run (2026-11-30) errored on every probe. The kernel build string `r230171/releases/14.10 Sep 28 2026 02:18:33` is genuine: it is read with the ordinary unprivileged `kern.version` sysctl from the Lua entry, captured on 14.10 in [`details/phase1_identity_layout/04_kernel_surface_20261015_185213.txt`](details/phase1_identity_layout/04_kernel_surface_20261015_185213.txt). That is not a kernel memory read.
+- **[REPORTED] Worker-thread hijack for concurrency on 14.00.** The only committed raw Worker run failed (`KRW_WORKER no_libkernel_base`). The notes describe redirecting a Worker's saved return address, but record no ROP chain executing through it.
+- **[REPORTED] Deterministic ~4 KB heap reclaim at a known address on 14.00.** No raw capture of the reclaim is committed; the claim rests on [`findings/state/STATE.md`](findings/state/STATE.md) alone, with no run count.
 
 ### The exploit chain, shipped as runnable code
 
@@ -66,8 +67,9 @@ Legend: **[PROVEN]** demonstrated on a real console, **[ANALYSIS]** designed or 
 
 ### Hardware research
 
-- **[PROVEN] A working PS5 USB gadget** (Raspberry Pi Zero W) enumerates a DualSense clone on the console using a real captured 289-byte HID report descriptor.
-- **[ANALYSIS] Decompiled HID and USB driver dispatch** (`/dev/hid`, bluetooth HID, usb, usbc, usbdev), with `/dev/hid` and `/dev/usbctl` confirmed reachable from the WebKit sandbox on 14.10.
+- **[REPORTED] A PS5 USB gadget** (Raspberry Pi Zero W) presenting a DualSense clone. The descriptor, the gadget tooling and any enumeration log are not in this repository, and the notes say the clone is not recognised by `scePadOpen` (`0x809B0003`).
+- **[PROVEN] `/dev/hid` and `/dev/usbctl` open from the WebKit sandbox** (8 of 8 attempts each, [`details/console-logs/beacons_20261130_192516.log`](details/console-logs/beacons_20261130_192516.log)). The log records no firmware; the notes attribute this run to 14.00.
+- **[ANALYSIS] Decompiled HID and USB driver dispatch** (`/dev/hid`, bluetooth HID, usb, usbc, usbdev).
 - Honest scope: no PSVR, DualSense, or PS Link vulnerability is yet a working exploit. These are real R&D leads and negative results, documented as such.
 
 ## How you build your own from here
@@ -80,7 +82,7 @@ Everything above is yours to clone, read, run offline, and extend. The one thing
 4. Serve to your console on your LAN with `python exploit/host/host.py` and iterate.
 
 > [!IMPORTANT]
-> **Honest status.** Code execution and live native syscalls are proven on retail 14.00, and read-only kernel recon is proven on 14.10. **Kernel read/write is in active development and is not yet verified end to end on any retail firmware.** KASLR is not yet solved on retail 14.00 (the AF_ROUTE stack leak was patched in Sony build r229834). The `kernel.js` payload is built from firmware diffing and bench work, not from a demonstrated retail kernel R/W. This is a research record and a head start, not a one-click jailbreak. A successful chain would be tethered only, because Secure Boot prevents persistence.
+> **Honest status.** Code execution (a ROP chain calling `getpid`) is proven on retail 14.00. Other native syscalls from the chain, and kernel recon through the ROP pivot, are reported in the notes but not backed by committed raw captures. **Kernel read/write is in active development and is not yet verified end to end on any retail firmware.** KASLR is not yet solved on retail 14.00 (the AF_ROUTE stack leak was patched in Sony build r229834). The `kernel.js` payload is built from firmware diffing and bench work, not from a demonstrated retail kernel R/W. This is a research record and a head start, not a one-click jailbreak. A successful chain would be tethered only, because Secure Boot prevents persistence.
 
 ## Repository layout
 

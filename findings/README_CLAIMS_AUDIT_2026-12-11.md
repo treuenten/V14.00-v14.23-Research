@@ -18,12 +18,14 @@ bar); `UNRESOLVED` when the committed files cannot settle it.
 `tools/readme_claims_audit.py` reproduces the mechanical parts (presence/absence
 of the evidence, and the recounts). This document carries the reasoning.
 
-> **Scope and intent.** This is an internal evidence-grading audit, not a claim
-> that the underlying research is wrong. Much of this material originates in the
-> upstream repository. It is committed here for the fork owner to review and
-> decide what, if anything, to re-grade in the public README, and whether to
-> raise any of it upstream. No [PROVEN] tag has been changed by this audit; the
-> README carries only a dated pointer to this file.
+> **Scope and outcome.** This is an evidence-grading audit, not a claim that the
+> underlying research is wrong: several [REPORTED] results may well be real, but
+> their raw captures are not in this tree. Much of this material originates in
+> the upstream repository. On 2026-12-11 the fork owner asked for the grades to
+> be revised in this fork: the README now keeps [PROVEN] only for claims with
+> committed raw beacons (worded to what they show) and moves the rest to
+> [REPORTED]. Dated corrections were added to `findings/state/STATUS.md`,
+> `findings/state/DISCOVERIES.md` and `findings/state/KRECON-14.10-RESULTS.md`.
 
 ## Summary
 
@@ -58,6 +60,19 @@ same-minute `PIVOT_POST` whose `result` high dword equals the PID. 113 `BOOT`
 attempts in that span; the only user agent is `PlayStation 5/14.00`. The fires
 are real. The README originally said "one 15 minute window"; the true span is
 ~31 min (corrected 2026-12-11, commit in run 2). Confirmed with that fix.
+
+## Supporting check O — the shipped offsets reproduce every live pivot — CONFIRMED
+
+Each committed console log that reaches the pivot logs the WebKit module base
+(`READER … module=`) and four absolute addresses (`ROUNDTRIP_GATE ap= slot2=
+capture= pivot=`). Subtracting the base must give `wk_function_ap`,
+`wk_function_slot2`, `wk_capture` and `wk_pivot` from
+`exploit/firmware/offsets/14.00.js`. Across all committed logs, **320 gates**, each
+under its own ASLR slide, match exactly, with **0 mismatches** (20 more could
+not be paired with an unambiguous base because beacons arrive out of order).
+This independently backs claim 1's pivot, and shows the shipped 14.00 offsets
+are the ones that ran. (14.10 ships the same four values, so this check cannot
+tell the two firmwares apart.)
 
 ## Claim A — Forged-vtable RIP control on 14.00 — PARTIAL
 

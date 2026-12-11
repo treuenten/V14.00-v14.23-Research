@@ -6,6 +6,19 @@
 > **RULE: Before researching ANYTHING, check this file first. If the answer is here, use it.**
 >
 > **RULE: When you discover something new, add it here with the source and date.**
+>
+> **Exception added 2026-12-11 [M]:** 22 rows below give "live UDP exfil" or
+> "live UDP data" as their source, but no UDP, pcap or exfil capture is
+> committed to this repository (only the receiver scripts are). Treat those
+> rows as **[REPORTED]**, not proven, until the capture is committed. The three
+> rows now tagged `[REPORTED 2026-12-11: no committed capture]` (RWX `mmap`,
+> `shm_open`, RW `mmap`, sourced "PID 85") are the README's syscall claim, which
+> the 2026-12-11 audit could not back from the committed raw logs: the PID 85
+> run in `details/console-logs/beacons_20261207_192634.log` shows `getpid` and
+> then `POC_ERR POC_CALL`. The RWX row also contradicts the earlier "mmap(PROT_RWX)
+> returns valid address … executing from an RWX-mmap'd page crashes" row (W^X
+> enforced by the hypervisor). See `findings/README_CLAIMS_AUDIT_2026-12-11.md`,
+> claim C.
 
 ---
 
@@ -116,9 +129,9 @@
 | After standard ucred patch (sceCaps[0]=-1, sceCaps[1]=-1), ALL rcmgr sysctl checks pass automatically. debug_menu, intdev, sl_debugger, any_qaf all become accessible. | IDA analysis chain | 2026-12-07 |
 | sub_80812030 (kinfo_proc gate) → sub_807ADEE0() == 1. sub_807ADEE0 = `return 0;` HARDCODED (like dev gate). Both are 6-byte patches (B8 01 00 00 00 C3) after kernel R/W. Patching 807ADEE0 unlocks: kinfo_proc kernel pointers, possibly other QA features. | IDA decompile 14.22 | 2026-12-07 |
 | PS5 uses 16KB pages (mprotect aligns to 0x4000 = 16384 not 0x1000 = 4096). mprotect mask: addr & 0xFFFFC000. This affects ALL page-related operations. | IDA decompile 14.22 mprotect | 2026-12-07 |
-| **mmap(PROT_RWX) WORKS on PS5 14.00!** No W^X enforcement. mmap(NULL, 0x4000, 7, MAP_ANON\|MAP_PRIVATE) returned 0x200CA0000. Can write AND execute from same page. Forge ANY instruction. | live UDP data PID 85 | 2026-12-07 |
-| **shm_open(SHM_ANON) WORKS on PS5 14.00!** Returns fd 17. Anonymous shared memory creation bypasses sandbox path check (confirmed by IDA + live test). Enables lseek-as-add arithmetic. | live UDP data PIDs 85,157 | 2026-12-07 |
-| **mmap(PROT_RW) WORKS.** Returned 0x200C9C000. Standard anonymous mapping from sandbox. | live UDP data PID 85 | 2026-12-07 |
+| [REPORTED 2026-12-11: no committed capture] **mmap(PROT_RWX) WORKS on PS5 14.00!** No W^X enforcement. mmap(NULL, 0x4000, 7, MAP_ANON\|MAP_PRIVATE) returned 0x200CA0000. Can write AND execute from same page. Forge ANY instruction. | live UDP data PID 85 | 2026-12-07 |
+| [REPORTED 2026-12-11: no committed capture] **shm_open(SHM_ANON) WORKS on PS5 14.00!** Returns fd 17. Anonymous shared memory creation bypasses sandbox path check (confirmed by IDA + live test). Enables lseek-as-add arithmetic. | live UDP data PIDs 85,157 | 2026-12-07 |
+| [REPORTED 2026-12-11: no committed capture] **mmap(PROT_RW) WORKS.** Returned 0x200C9C000. Standard anonymous mapping from sandbox. | live UDP data PID 85 | 2026-12-07 |
 | 400-pair mode (half memory): WINNER consistently at stringIdx=342, dashIdx=344 (sometimes 338/340). winner_anchor idx=40-44. Calibration: early_string_index=342, early_dash_index=344. Uses ~half the memory → less OOM. | live beacons 400-pair fires | 2026-12-07 |
 | V10 SGDT test (4 calls only): mprotect+SGDT+notify+nanosleep. Need ONE clean fire to test if SGDT/UMIP works. | payload design | 2026-12-07 |
 | POC_ERR "write outside stage arena": write32 to stg+offset is rejected if offset is outside malloc region. Fix: use malloc(8) for any writable buffer. | live POC_ERR PID 93/94 | 2026-12-07 |

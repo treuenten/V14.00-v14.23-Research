@@ -68,6 +68,21 @@ class CheckModeTests(unittest.TestCase):
             self.assertEqual(audit.main(["--json"]), 0)
 
 
+class OffsetsCrossCheckTests(unittest.TestCase):
+    def test_offsets_parse_for_every_firmware(self):
+        table = audit.load_offsets()
+        self.assertEqual(set(table), {"13.60", "14.00", "14.10"})
+        for fw, offsets in table.items():
+            with self.subTest(firmware=fw):
+                for name in audit.GATE_FIELDS.values():
+                    self.assertIn(name, offsets)
+
+    def test_live_gates_reproduce_shipped_offsets(self):
+        result = audit.claimO()
+        self.assertEqual(result.verdict, "CONFIRMED", result.detail)
+        self.assertIn(" 0 mismatches", result.detail)
+
+
 class LiteralScanTests(unittest.TestCase):
     def test_absent_literal_returns_empty(self):
         hits = audit._count_literal("this-string-is-in-no-capture-xyzzy",

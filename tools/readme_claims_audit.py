@@ -347,6 +347,93 @@ def claimH() -> Result:
 
 
 # --------------------------------------------------------------------------
+# Check O: the shipped offsets reproduce every committed live pivot.
+
+OFFSETS_DIR = ROOT / "exploit" / "firmware" / "offsets"
+GATE_FIELDS = {"ap": "wk_function_ap", "slot2": "wk_function_slot2",
+               "capture": "wk_capture", "pivot": "wk_pivot"}
+
+
+def load_offsets() -> dict[str, dict[str, int]]:
+    """Parse ``wk_*`` hex constants out of each exploit/firmware/offsets/*.js."""
+    table = {}
+    for path in sorted(OFFSETS_DIR.glob("*.js")):
+        text = path.read_text(encoding="utf-8")
+        table[path.stem] = {k: int(v, 16) for k, v in
+                            re.findall(r"^\s*(wk_\w+):\s*(0x[0-9a-fA-F]+)", text, re.M)}
+    return table
+
+
+def pivot_gates() -> Iterator[tuple[str, int, dict[str, int], set[int]]]:
+    """Yield (log, line, gate addresses, candidate module bases) per gate.
+
+    A gate is paired with the READER module base logged in the same second, or,
+    failing that, the only module base logged in the same minute.
+    """
+    for path in sorted(CONSOLE_LOGS.glob("*.log")):
+        by_sec: dict[str, set[int]] = {}
+        by_min: dict[str, set[int]] = {}
+        gates = []
+        for b in beacons(path):
+            fields = dict(re.findall(r"(\w+)=0x([0-9a-f]+)", b.rest))
+            if b.tag == "READER" and "module" in fields:
+                base = int(fields["module"], 16)
+                by_sec.setdefault(b.time, set()).add(base)
+                by_min.setdefault(b.time[:5], set()).add(base)
+            elif b.tag == "ROUNDTRIP_GATE":
+                gates.append((b, {k: int(fields[k], 16) for k in GATE_FIELDS if k in fields}))
+        for b, gate in gates:
+            bases = by_sec.get(b.time) or (by_min.get(b.time[:5])
+                                           if len(by_min.get(b.time[:5], ())) == 1 else set())
+            yield _rel(path), b.line, gate, bases or set()
+
+
+def claimO() -> Result:
+    """Every committed live pivot gate reproduces the shipped 14.00 offsets."""
+    offsets = load_offsets()
+    paired = unpaired = mismatched = 0
+    firmwares: dict[tuple[str, ...], int] = {}
+    first_bad = ""
+    for log, line, gate, bases in pivot_gates():
+        if not bases or len(gate) != len(GATE_FIELDS):
+            unpaired += 1
+            continue
+        hit = None
+        for base in bases:
+            match = tuple(fw for fw, table in offsets.items()
+                          if all(table.get(GATE_FIELDS[k]) == v - base for k, v in gate.items()))
+            if match:
+                hit = match
+                break
+        if hit:
+            paired += 1
+            firmwares[hit] = firmwares.get(hit, 0) + 1
+        else:
+            mismatched += 1
+            first_bad = first_bad or f"{log}:{line}"
+    ok = paired >= 300 and mismatched == 0 and all("14.00" in fws for fws in firmwares)
+    fw_summary = ", ".join("/".join(fws) + f": {count}" for fws, count in firmwares.items())
+    bad_note = f" (first {first_bad})" if first_bad else ""
+    return Result(
+        id="O",
+        claim="(supporting check) The shipped exploit/firmware/offsets reproduce "
+              "every committed live pivot",
+        verdict="CONFIRMED" if ok else "DRIFT",
+        detail=(
+            f"{paired} ROUNDTRIP_GATE beacons, each under its own ASLR slide, give "
+            f"ap/slot2/capture/pivot minus the logged module base exactly equal "
+            f"to the offsets file ({fw_summary}; "
+            f"14.00 and 14.10 ship identical values for these four). "
+            f"{mismatched} mismatches{bad_note}; "
+            f"{unpaired} gates had no unambiguous module base nearby. This "
+            f"independently backs claim 1's pivot and the shipped 14.00 offsets."
+        ),
+        evidence=[],
+        ok=ok,
+    )
+
+
+# --------------------------------------------------------------------------
 
 CLAIMS: tuple[Callable[[], Result], ...] = (
     claim1,
@@ -355,6 +442,7 @@ CLAIMS: tuple[Callable[[], Result], ...] = (
     claimF,
     claimG,
     claimH,
+    claimO,
 )
 
 # The verdict each claim is pinned to; --check fails when one changes.
@@ -368,6 +456,7 @@ EXPECTED = {
     "F": "REFUTED",
     "G": "PARTIAL",
     "H": "REFUTED",
+    "O": "CONFIRMED",
 }
 
 
