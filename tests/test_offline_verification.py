@@ -77,6 +77,7 @@ class OfflineVerificationCliTests(unittest.TestCase):
         self.assertEqual(modules, tuple(sorted(modules)))
         self.assertEqual(modules, (
             "tests.test_audit_research",
+            "tests.test_kernel_decomp_manifest",
             "tools.test_abi_constants",
             "tools.test_analyze_oracle_scan",
             "tools.test_analyze_result",
