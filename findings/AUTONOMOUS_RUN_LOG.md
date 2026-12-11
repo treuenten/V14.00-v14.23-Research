@@ -904,3 +904,82 @@ PushNotification John that the offline queue is exhausted, and disable trigger
 substantial worthwhile work (kernel-recon port + P5 tooling + reconciliation close
 + P3b completion + P7 check). Never fabricate a console result or invent marginal
 make-work to keep the queue alive.
+
+---
+
+## Run 20 — 2026-12-11 (absolute↔RVA base cross-check; 4 base-confusion fixes)
+
+**Sync.** `git fetch origin claude/quirky-hamilton-si5hh5` → origin still at
+`80559bf6` (run-19 HEAD, no new commits). `git fetch upstream master` → still
+`e7f02fe5` (no new upstream commits to evaluate/port). Working tree clean at start.
+
+**Run 20 is NOT an empty run — a genuine fresh offline item existed.** The two
+existing consistency tools cover address→name and name→address, but nothing
+checked the *arithmetic* axis: absolute unslid VA ↔ RVA. Run 17's F17-3 found a
+recurring "base confusion" bug there, and I had not yet built a gate for it or
+swept the whole tree for leftovers. So the offline queue was not exhausted.
+
+**Built `tools/rva_base_crosscheck.py` (+ test + report)** — the third axis. It
+verifies `(absolute & 0xffffffff) - 0x80210000 == RVA` across `findings/**/*.md`
+and `kernel-recon/**/*.md`. Key design points, each hand-verified:
+- **Scope = 14.22 unslid image only.** First draft flagged 23 "violations" — all
+  false positives in `*_14_10*` evidence files, which are KASLR-*slid* runtime
+  addresses on their own consistent base (`0xffffffff8a9c0000`, so
+  `VA - 0x8a9c0000 == RVA`). A histogram showed a clean gap: the unslid 14.22
+  image occupies low-32 top-bytes `0x80`–`0x84` (highest global rootvnode
+  `0x8404b510`), the slid 14.10 cluster starts at `0x8a000000`. Restricted the
+  absolute window to `[0x80210000, 0x85000000)` → exactly the unslid image.
+- **Documented divergences are tolerated** (reconciliation markers: "recomputed",
+  "source states", "DISCREPANCY", "base `0x82210000`", "reconcile", …), mirroring
+  the `KNOWN_DIVERGENCES` pattern in `test_abi_constants.py`. Multi-RVA lines are
+  informational, never failed. I hand-audited every CHECKED (28), DOCUMENTED (12)
+  and MULTI (6) line before trusting the tool.
+- Final: **28 checked, 0 un-documented violations, 12 documented, 6 multi.**
+
+**Four genuine base-confusion values corrected** (each a dated in-place note that
+preserves the old value + arithmetic — never a silent rewrite, per John's rule 1):
+1. `findings/state/DISCOVERIES.md:235-236` — rootvnode `0x1E3B510`→`0x3E3B510`,
+   pidhashtbl `0x15B9E38`→`0x35B9E38`, allproc `0x15B9EA0`→`0x35B9EA0`. (Not
+   runtime-grade rows; discoveries_audit runtime-row count unchanged at 88.)
+2. `findings/state/STATUS.md:806-807` — same three (Key kernel addresses list).
+3. `kernel-recon/KASLR_OFFSETS_POINTERS_GUIDE.md:297-298` — the pidhashtbl/allproc
+   Note cells wrongly said "matches subtraction"; corrected to flag the
+   discrepancy (`0x837c9e38 - 0x80210000 = 0x35B9E38`, not `0x15B9E38`), matching
+   the rootvnode row. Ported-doc fork correction.
+4. `findings/state/STATE.md:6217` — **surfaced by the new tool** during the
+   multi-line audit: maxcpus OID base VA was `0xffffffff82b0f8c0`, inconsistent
+   with its own base RVA `0x290f8c0` by `0x10000`. Under the doc's own text base
+   `0x80210000` (same base its handler arithmetic uses: `0x80478758 - 0x80210000 =
+   0x268758`) the VA is `0xffffffff82b1f8c0`, matching `OFFSETS_...:50`. A `b0`→`b1`
+   typo; RVA was right. The separate runtime data pointer `0x82b0f7f0` was left
+   alone. This is the tool earning its keep on the first run.
+
+After this, `--report` confirms **every** base-confused literal left in the tree
+(`0x1E3B510`/`0x15B9E38`/`0x15B9EA0`/`0x39AC310`) sits in a reconciliation,
+history, or dated-correction context — no raw uncorrected value remains.
+`kaslr_defeat_strategy.md` L13-15 (wrong originals) + L19-21 (dated correction
+block) were already correct and left as-is.
+
+**Gate (all green).** `rva_base_crosscheck --check` rc=0; new test
+`tools/test_rva_base_crosscheck.py` 12/12 on py3.10 and py3.11, registered in
+both gate files (sorted). `verify_offline` **662 tests** OK on py3.10 (skipped=6)
+and py3.11 (skipped=8); `tests.test_offline_verification` OK both; readme /
+discoveries (PROVEN 8 / PARTIAL 12 / CONTRADICTED 1 / REPORTED 67 = 88, unchanged)
+/ link / kernel-symbol / name-addr audits rc=0; `scrub_check --staged` clean.
+
+**Commit `d0d19b19`** (9 files, +540/-11), pushed to
+`origin/claude/quirky-hamilton-si5hh5`; origin == local == `d0d19b19`.
+
+**Exact next step for run 21.** Normal sync first (origin + `upstream master`). If
+upstream advanced past `e7f02fe5`, evaluate/port with fork grading (counter
+resets). Otherwise look once more for a genuine fresh offline item. The named
+backlog (P3b/P5/P6/P7) is empty and the three consistency axes (addr→name,
+name→addr, abs↔RVA) are now all tooled and green; the remaining big goals (kernel
+R/W, KASLR on 14.00) need a console and cannot be advanced offline. **If run 21
+finds no genuine fresh item, it is the FIRST empty run** (set counter to 1, say so,
+push). If run 22 is also empty → two consecutive empty runs → log, push,
+PushNotification John that the offline queue is exhausted, and disable trigger
+`trig_0122USPQjKHiBm1L1aRzvLuc`. **Counter after run 20: still 0** — run 20 did
+substantial worthwhile work (new consistency tool + test + report + 4 real
+corrections, one tool-surfaced). Never fabricate a console result or invent
+make-work to keep the queue alive.
