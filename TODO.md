@@ -3,18 +3,19 @@
 > **For all AI agents:** Pick a task, do it, then remove it from this list and commit.
 > Priority is top-to-bottom. Items marked with a star are the highest-value targets.
 
-> **Last updated:** 2026-12-05. The Lua loader kernel attack surface is **exhausted**
-> (zero kernel pointers across ~400 syscalls, Sony range 532-676, 32M ioctl calls;
-> `README.md` progress block: 75/100, audited 2026-11-22). **WebKit FontFace UAF is
-> the active vector**: RIP control confirmed on 14.10, arbitrary WebProcess read, KASLR
-> defeat (`README.md:5`). Kernel R/W on 14.10 is **not demonstrated yet** — see
-> `findings/EXPLOITATION_STATUS.md` and `details/STATE.md` (`next_action`: taxonomy
-> committed `524ca30f`; #337 follow-up; #339 cross-check posted; open PRs #329-#347
-> pending maintainer review).
+> **Last updated:** 2026-12-11 (status refresh only; no task outcomes changed). The
+> Lua loader kernel attack surface is **exhausted** (zero kernel pointers across ~400
+> syscalls, Sony range 532-676, 32M ioctl calls). **WebKit FontFace UAF is the active
+> vector**: code execution and real syscalls from the ROP chain are proven on retail
+> 14.00, read-only kernel recon on 14.10 (`README.md`). The userland image base was
+> settled offline on 2026-12-09 (hypothesis C, below). The rubric score is 90/100
+> (`findings/PROGRESS_AUDIT.md`, re-scored 2026-12-10). Kernel R/W is **not
+> demonstrated yet** on any retail firmware, and KASLR is not solved on retail 14.00.
+> See `findings/EXPLOITATION_STATUS.md` and `details/STATE.md` (`next_action`, 2026-12-09).
 
 ---
 
-## ★★★ PRIORITY 0 — Module Write Aiming, Image-Base Discriminator & Kernel Read
+## ★★★ PRIORITY 0 — Module Write Aiming & Kernel Read
 
 The old framing ("WebKit info leak is the sole remaining blocker") is retired. Canvas
 UAF bidirectional R/W is confirmed (p553), FontFace reclaim disclosure is confirmed
@@ -24,9 +25,9 @@ write as the remaining blocker after that known-address read. Issue #305 reports
 TEXT pointer via the oracle `+2` offset scan (P3 qword 0 in the `0x1XXXXXXXX` range,
 distinct from heap `0x10XXXXXXXXXX`). The VP→text-base distance `0x724DB28` is [M]
 (p809v25e37/p811), and the 14.10 text size is exactly `0x4000000` (64.00 MiB) per
-`findings/VP_RVA_ANCHOR_TAXONOMY_2026-12-02.md`; what is unresolved is the **image base**
-(hypothesis A: `.text` at image offset 0, base = VP−`0x724DB28`; hypothesis B:
-84.27 MiB pre-text span, base = VP−`0xC6A1B28`). The kernel image base is measured
+`findings/VP_RVA_ANCHOR_TAXONOMY_2026-12-02.md`. The **image base** question (A vs B)
+is closed: it is hypothesis C, base = VP−`0x324DB28`
+(`findings/ISSUE_339_BASE_ANCHOR_SETTLED_2026-12-09.md`; first item below). The kernel image base is measured
 per boot by the fault-code oracle (presence, not content), so a kernel *read*
 primitive is still missing. Kernel read/write remains not demonstrated (`README.md`).
 
@@ -183,4 +184,4 @@ primitive is still missing. Kernel read/write remains not demonstrated (`README.
 
 ---
 
-*Last updated: 2026-12-05 — Lua surface exhausted; WebKit read primitive + RIP control confirmed (FontFace UAF, #284/#305); remaining blockers are module-write aiming, the image-base A/B discriminator, and a kernel read primitive. Kernel R/W not demonstrated.*
+*Last updated: 2026-12-11 — Lua surface exhausted; WebKit read primitive + RIP control confirmed (FontFace UAF, #284/#305); image base settled offline 2026-12-09 (hypothesis C). Remaining blockers are module-write aiming and a kernel read primitive. Kernel R/W not demonstrated.*
