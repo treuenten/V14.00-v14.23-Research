@@ -29,6 +29,13 @@ Legend: **[PROVEN]** demonstrated on a real console, **[ANALYSIS]** designed or 
 > [`findings/README_CLAIMS_AUDIT_2026-12-11.md`](findings/README_CLAIMS_AUDIT_2026-12-11.md);
 > re-run with `python tools/readme_claims_audit.py --check`.
 
+> [!TIP]
+> **Per-stage proof-of-concept writeups are in [`POCs/`](POCs/).** Each documents one
+> demonstrated stage of the chain — what it does, how it was produced, the exact in-repo
+> evidence behind it, every claim graded `[M]`/`[R]`/`[I]`, and a plain "what it does **not**
+> prove" section. They are deliberately conservative: nothing there claims kernel read/write
+> or a jailbreak. Start at [`POCs/README.md`](POCs/README.md).
+
 ### Proven on retail hardware (raw captures committed)
 
 - **[PROVEN] WebKit code execution on retail 14.00.** The chain pivots into a ROP chain that calls `getpid`, and each PID verdict pairs with a pivot result equal to that PID. Six fires in about 31 minutes on 2026-12-07 (19:32 to 20:04, 6 PID verdicts from 113 attempts; PIDs 91, 92, 175, 79, 80, 157), user agent `PlayStation 5/14.00`. Raw log: [`details/console-logs/beacons_20261207_192754.log`](details/console-logs/beacons_20261207_192754.log).
