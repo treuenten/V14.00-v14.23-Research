@@ -35,6 +35,7 @@ SAFE_TEST_MODULES = (
     "tools.test_discoveries_audit",
     "tools.test_dns_tools",
     "tools.test_evidence_pins",
+    "tools.test_exploit_syscall_numbers",
     "tools.test_extract_ioctl_catalog",
     "tools.test_fault_oracle_boundary",
     "tools.test_fontface_abi_contracts",
