@@ -42,6 +42,7 @@ SAFE_TEST_MODULES = (
     "tools.test_galberik_crosscheck",
     "tools.test_handler_claim_audit",
     "tools.test_handler_ptrfree",
+    "tools.test_jailbreak_chain_numbers",
     "tools.test_jailbreak_dns",
     "tools.test_layout_pages",
     "tools.test_p691_rip2_slots",

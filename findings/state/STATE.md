@@ -1,5 +1,17 @@
 # ps5probe bench state (as of 2026-11-16 21:35)
 
+> **Note added 2026-12-11 [M]:** the "WORKING NOW" block below is the
+> 2026-11-16 headline, and this file later corrects it. The "roughly half"
+> survival rate became 22/100 recent boots (10/50 latest; "Also corrected: the
+> banked rate…"). The libkernel base `0x820B68000`, still called "boot-fixed"
+> in the p940 section, was never valid ("libkernel_base: … was never valid").
+> Only one `R2-RIP2-AFTER` beacon is committed
+> (`details/p659_fw1400_weakhashset_decode_20261117.txt`, a curated excerpt);
+> the host log `probe_results.jsonl` with the "16 AFTERs" is not. The planted
+> slot held a real CSSFontFaceSet client-vtable function, not an
+> attacker-chosen target. The README grades this result [REPORTED]; see
+> `findings/README_CLAIMS_AUDIT_2026-12-11.md`, claim A.
+
 ## WORKING NOW (repeatable on the 14.00 console)
 - p931-layfix-1400.html: full walk chain + six-part LAY plant → **RIP2-AFTER** (clean
   forged-vtable dispatch return). 16 AFTERs banked in 2h. The plant is proven; a
