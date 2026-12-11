@@ -108,6 +108,7 @@ class OfflineVerificationCliTests(unittest.TestCase):
             "tools.test_jailbreak_dns",
             "tools.test_kaslr_guard_rva",
             "tools.test_kernel_js_static_fixes",
+            "tools.test_kernel_name_addr_crosscheck",
             "tools.test_kernel_symbol_crosscheck",
             "tools.test_layout_pages",
             "tools.test_link_audit",
