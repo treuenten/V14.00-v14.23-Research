@@ -198,6 +198,20 @@ read it and 137 docs cite it, so deleting it would break CI.
 - Exploit-code review is unpaused (John said keep going); the deep `kernel.js`
   read is the remaining P3b item.
 
+## 2026-12-11, run 8 (`d563cf0`)
+
+- **Third bug fixed — `exploit/native/kprobe.js`** (`d563cf0`): `KP_SYS` mapped
+  `socketpair` to 127, which is `setregid` in the committed sysent table, so the
+  MSG_PEEK SCM_RIGHTS probe's first call (`socketpair`) was wrong. `kernel.js`
+  and `core.js` already use 135. Fixed to 135.
+- New `tools/test_exploit_syscall_numbers.py` parses every `SYS*` table in
+  `exploit/` and checks each `name: number` against
+  `findings/sysent-names-13.60.csv` (comment lines stripped, short aliases like
+  `pipe`→`compat10.pipe`, `sysctl`→`__sysctl`, `ipmi`→`ipmimgr_call` allowed),
+  and that a name maps to one number across files. The old 127 fails it
+  (verified by stashing the fix). The other four tables (core.js SYSCALL,
+  kernel.js SYS, krecon.js KR_SYS, kprobe.js KP_SYS) are otherwise correct.
+
 ### Next candidates
 
 - P3b: careful read of `kernel.js` (~3680 lines) and `arw.js` calibration/ABI;
