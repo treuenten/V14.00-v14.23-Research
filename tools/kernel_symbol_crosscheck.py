@@ -205,9 +205,20 @@ UNRESOLVED_ADDRS: tuple[tuple[str, int, str], ...] = (
      "small unrelated function, +0x1580). Either the table omits it or the cited "
      "address is from a different 14.22 build; confirm before relying on it."),
     ("dce_close", 0xFFFFFFFF808A1C90,
-     "DISCOVERIES/dce_hid docs cite this 14.22 address for dce_close ('8 bytes: "
-     "xor eax,eax; ret'), but it is not a function entry in this table. Confirm "
-     "the address against the table's dce_* entries."),
+     "DISCOVERIES.md cites this 14.22 address for the 8-byte dce_close stub ('xor "
+     "eax,eax; ret'). It is in a table gap (0x808a14bd..0x808a32b0, between "
+     "dce_usereop_get_global_flag and dce_usereop_find_slot_by_id), so the table "
+     "cannot confirm it; and it is 0x250 (592) bytes into the 667-byte dce_open at "
+     "0x808a1a40 (dce_hid_analysis), i.e. interior to dce_open, not a separate "
+     "close entry. Likely a c90<->ce0 slip for the 0x808a1ce0 row below. "
+     "Authoritative 14.22 ELF uncommitted."),
+    ("dce_close", 0xFFFFFFFF808A1CE0,
+     "findings/kernel/dce_hid_analysis_2026-12-07.md cites THIS address for the "
+     "8-byte dce_close stub (open 0x808a1a40 +667 ends 0x808a1cdb; close "
+     "0x808a1ce0; dispatch 0x808a1cf0 -- an internally consistent sequence). Also "
+     "in the 0x808a14bd..0x808a32b0 gap, so unverifiable against this table, but "
+     "unlike DISCOVERIES' 0x808a1c90 it is consistent with dce_open's extent. "
+     "Intra-repo disagreement flagged 2026-12-11; confirm against the 14.22 ELF."),
 )
 
 
