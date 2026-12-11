@@ -6214,10 +6214,16 @@ oid OFFSET DERIVATION PROVEN from the 14.22 dump (method works end-to-end):
   - "maxcpus" string @ VA 0xffffffff8158ec3b. Search .data for an 8-byte pointer to it = sysctl_oid.oid_name.
   - sysctl_oid layout CONFIRMED matches Relapse: oid_kind @ base+0x14, oid_arg1 @ base+0x18, oid_name @
     base+0x28, oid_handler @ base+0x30 (base = oid_name_ptr - 0x28).
-  - 14.22 maxcpus oid (= Relapse oid.b): base RVA 0x290f8c0 (VA 0xffffffff82b0f8c0), kind RVA 0x290f8d4,
+  - 14.22 maxcpus oid (= Relapse oid.b): base RVA 0x290f8c0 (VA 0xffffffff82b1f8c0), kind RVA 0x290f8d4,
     arg1 RVA 0x290f8d8. oid_kind reads **0x80048002 = Relapse originalKind EXACTLY** (firmware-stable
     constant). oid_arg1 currently 0xffffffff82b0f7f0 (the maxcpus int), oid_handler 0xffffffff80478758
     (sysctl_handle_int). Same method gets cpus (oid.a), oid.c, nodeMutex, walkCounter, allproc, rootvnode.
+    _[corrected 2026-12-11, static RVA/base audit: the base VA was written 0xffffffff82b0f8c0, inconsistent
+    with its own base RVA 0x290f8c0 by 0x10000. Under this doc's own text base 0x80210000 (the same base its
+    handler arithmetic uses: 0xffffffff80478758 − 0x80210000 = 0x268758), 0x290f8c0 + 0x80210000 =
+    0xffffffff82b1f8c0, which also matches kernel-recon/OFFSETS_14.22_AND_1400_PORT.md:50. The RVA was
+    correct; the base VA digit (b0→b1) was the typo. The 0xffffffff82b0f7f0 above is a separate runtime
+    data pointer (the maxcpus int), not RVA-derived, and is unchanged. Surfaced by tools/rva_base_crosscheck.py.]_
 
 STAGE 2 BLOCKER (clean + named): KRW (armKernelReadWrite) overwrites kern.smp.cpus/maxcpus oid_arg1 via
 the UAF reclaim to make sysctl read/write an arbitrary kernel addr. Needs EXACT kernel .data RVAs:

@@ -803,9 +803,10 @@ PS5 jailbreak targeting firmware 14.00/14.10. WebKit FontFace UAF → code execu
 - socket: so_pcb +0x18, inpcb: in6p_outputopts +0x118
 
 ## Key kernel addresses (14.22 RVAs, unslid)
-- prison0: 0x2C26FE0, rootvnode: 0x1E3B510
-- pidhashtbl: 0x15B9E38, allproc: 0x15B9EA0
+- prison0: 0x2C26FE0, rootvnode: 0x3E3B510
+- pidhashtbl: 0x35B9E38, allproc: 0x35B9EA0
 - OID.a (kern.smp.cpus): 0x290F9E8, OID.b (maxcpus): 0x290F8C0
+- _[corrected 2026-12-11, static RVA/base audit: rootvnode/pidhashtbl/allproc were 0x1E3B510 / 0x15B9E38 / 0x15B9EA0 — base-confused 0x82210000. Recomputed from the committed absolutes against load base 0x80210000: `0x8404b510 / 0x837c9e38 / 0x837c9ea0 − 0x80210000 = 0x3E3B510 / 0x35B9E38 / 0x35B9EA0`. prison0 (`0x82e36fe0 − 0x80210000 = 0x2C26FE0`) and the OID RVAs were already correct. See `findings/kernel/kaslr_defeat_strategy.md` correction block and `tools/rva_base_crosscheck.py`.]_
 
 ## Key files
 - `zig-userland/document/en/ps5/src/native/kernel.js` — the full exploit chain

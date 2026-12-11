@@ -232,8 +232,8 @@
 | [REPORTED 2026-12-11] Leak target function: `rtsock_msg_buffer` = `0xffffffff80d09dd0` on 14.22. Guard in that frame's own slot, cross-checkable at `+0x20`. | collab | 2026-12-04 |
 | [REPORTED 2026-12-11] ~~⚠ DISPUTED kbase = 0xFFFFFFFFDB000000~~ — The PF_ROUTE recipe was correct but our implementation was broken (missing SO_USELOOPBACK). Now fixed. kbase on 14.00 bench was correct. | collab confirms | 2026-12-04 |
 | retStatic = 0x868650 (KASLR derivation offset, alternate anchor) | STATE.md | 2026-11-29 |
-| prison0 RVA: 0x2C26FE0, rootvnode: 0x1E3B510 | verified_offsets_14.22.md | 2026-11-29 |
-| pidhashtbl: 0x15B9E38, allproc: 0x15B9EA0 | verified_offsets_14.22.md | 2026-11-29 |
+| prison0 RVA: 0x2C26FE0, rootvnode: 0x3E3B510 _[corrected 2026-12-11, static audit: rootvnode was 0x1E3B510 — base-confused 0x82210000; `0x8404b510 − 0x80210000 = 0x3E3B510`. prison0 unchanged. See `findings/kernel/kaslr_defeat_strategy.md` correction block.]_ | verified_offsets_14.22.md | 2026-11-29 |
+| pidhashtbl: 0x35B9E38, allproc: 0x35B9EA0 _[corrected 2026-12-11, static audit: were 0x15B9E38 / 0x15B9EA0 — base-confused 0x82210000; `0x837c9e38 / 0x837c9ea0 − 0x80210000 = 0x35B9E38 / 0x35B9EA0`.]_ | verified_offsets_14.22.md | 2026-11-29 |
 
 ## 14.00 mitigations (collab, confirmed on console, 2026-12-04)
 

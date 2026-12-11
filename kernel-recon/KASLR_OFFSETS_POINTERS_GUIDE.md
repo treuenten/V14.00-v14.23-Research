@@ -294,12 +294,17 @@ findings/kernel/kaslr_defeat_strategy.md L10-L15 lists these RVAs against text b
 |---|---|---|
 | `prison0` | `0x2C26FE0` | matches direct subtraction `0x82e36fe0 - 0x80210000` |
 | `rootvnode` | `0x1E3B510` | DISCREPANCY: direct subtraction `0x8404b510 - 0x80210000` gives `0x3E3B510`. The doc's stated RVA does not match its own two addresses. Re-derive before use; prefer the absolute-VA-plus-slide form above. |
-| `pidhashtbl` | `0x15B9E38` | matches subtraction `0x837c9e38 - 0x80210000` |
-| `allproc` | `0x15B9EA0` | matches subtraction `0x837c9ea0 - 0x80210000` |
+| `pidhashtbl` | `0x15B9E38` | DISCREPANCY [fork correction 2026-12-11]: direct subtraction `0x837c9e38 - 0x80210000` gives `0x35B9E38`, NOT `0x15B9E38` as this cell previously claimed ("matches subtraction"). Same base-confusion class as rootvnode below (stated RVA is `0x82210000`-relative, off by `0x2000000`). Re-derive before use; trust the VA. |
+| `allproc` | `0x15B9EA0` | DISCREPANCY [fork correction 2026-12-11]: direct subtraction `0x837c9ea0 - 0x80210000` gives `0x35B9EA0`, NOT `0x15B9EA0` as this cell previously claimed ("matches subtraction"). Same base-confusion class as rootvnode below. Re-derive before use; trust the VA. |
 
-The rootvnode row is exactly why this guide derives from absolute unslid VAs: the
-VA `0xffffffff8404b510` is consistent across two source docs, but the pre-computed
-RVA in one of them is not. Trust the VA, not the stale subtraction.
+Three of the four stated RVAs (rootvnode, pidhashtbl, allproc) are base-confused:
+their VAs are consistent across source docs, but the pre-computed RVAs were taken
+against the wrong base (`0x82210000`, off by `0x2000000`), so they read `0x1...`/`0x15...`
+where the correct `0x80210000`-relative subtraction gives `0x3...`/`0x35...`. Only
+`prison0` matches. This is exactly why this guide derives from absolute unslid VAs:
+trust the VA, not the stale subtraction. [fork correction 2026-12-11: the pidhashtbl
+and allproc Note cells previously wrongly asserted "matches subtraction"; corrected to
+flag the discrepancy. Verified by `tools/rva_base_crosscheck.py`.]
 
 ### Carryover anchor
 

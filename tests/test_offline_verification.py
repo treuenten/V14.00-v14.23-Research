@@ -122,6 +122,7 @@ class OfflineVerificationCliTests(unittest.TestCase):
             "tools.test_remaining_cve_triage",
             "tools.test_render_progress",
             "tools.test_rop_chain_bounds",
+            "tools.test_rva_base_crosscheck",
             "tools.test_scrub_check",
             "tools.test_state",
             "tools.test_sys622_bitmap",
