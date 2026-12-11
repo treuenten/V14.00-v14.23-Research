@@ -563,3 +563,57 @@ first of the two consecutive empty runs** - if the following run is also empty,
 apply the stop condition (log it, push, PushNotification John that the queue is
 exhausted, disable the trigger). Upstream sync stays cherry-pick-only (never
 merge the unrelated history).
+
+## 2026-12-11, run 16 (`798fe727`) - ported upstream `5cede185` POC set with fork corrections
+
+**This run was NOT empty** (the stop-condition counter stays at zero): the
+upstream-sync step found one new commit, `5cede185` ("docs(POCs): add kernel-bug
+analyses, full-chain candidates, ranked index"), and evaluating + porting it was
+substantial, worthwhile work.
+
+- Synced: origin up to date (`b412cb42`); upstream `master` now `5cede185`, one
+  new commit past `a791028b`. Cherry-picked it (never merged the unrelated
+  history).
+- `5cede185` adds 17 files (~2326 lines): POCs `07`-`10` (static `[I]`
+  kernel-bug analyses - IPMI H5 double-free, AIO P9-2 race, sysctl OID kind-flip
+  R/W delivery, jailbreak-endgame ucred), `CHAIN.md`, `00-FULL-CHAINS-RANKED.md`,
+  `chain-01`..`chain-10`, and `POCs/README.md` index sections. All content is
+  conservatively graded (every kernel stage `[I]`; explicit "no kernel R/W, no
+  jailbreak, panic likely, 14.22 does not transfer to 14.00/14.10").
+- **Verification.** Ran a 6-agent read-only Workflow audit cross-checking every
+  load-bearing graded/factual claim against the fork's committed evidence, then
+  re-verified every flagged citation by hand (one agent citation was wrong -
+  worker-hijack cited `DISCOVERIES.md:52`, which is actually about `/dev/dce` fd
+  numbers; the correct grade is `README.md:52` - caught by hand-verification).
+  POCs 08/09/10 are verbatim-safe. The recurring correction: POC 07, `CHAIN.md`,
+  `00-FULL-CHAINS-RANKED.md` and chains 05/07/08/09/10 frame the IPMI H5 trigger
+  as "reachability untested", which is *more optimistic* than the fork's committed
+  2026-12-05 live tests - syscall 622 is reachable but the race is tested-BLOCKED
+  (connect never enters `conn_wait` without an IPMI server; server-create cmd 0
+  auth-gated `0x4E`; threadless WebKit process; `STATUS.md` "IPMI H5 RACE:
+  BLOCKED" / "All race exploits: dead"; `DISCOVERIES.md:97,310`). Two smaller
+  items: Worker-stack hijack is `[REPORTED]` (its one committed run failed,
+  `README.md:52`); local 14.00 code-exec is `[PROVEN]` (`README.md:41`, committed
+  log) distinct from the external `VERDICT 88`.
+- **Treatment (honest, history-preserving).** Upstream prose kept verbatim; the
+  three corrections recorded in a new dated `POCs/FORK_NOTES.md` (each with a
+  verified committed citation), pointed to from an updated `POCs/README.md`
+  provenance note and from short banners at the top of `POCs/07`, `CHAIN.md` and
+  `00-FULL-CHAINS-RANKED.md`.
+
+Gate on this commit: `verify_offline` 627 (py3.13 + py3.11; 6/8 skipped),
+`tests.test_offline_verification` 5/5, `readme_claims_audit` /
+`discoveries_audit` / `kernel_symbol_crosscheck` / `link_audit` (all POC
+cross-refs resolve) / `scrub_check --staged` all green. HEAD ==
+`origin/claude/quirky-hamilton-si5hh5` == `798fe727`.
+
+**Exact next step for the next run:** the offline backlog (P3b exploit review,
+P5, P6, P7) is otherwise done; the remaining worklist is console/IDA-dependent
+and must NOT be actioned offline. Each run still does the upstream-sync step
+first: if a new upstream commit lands, evaluate + cherry-pick it as here (audit
+graded claims, hand-verify citations, record fork corrections as dated notes
+rather than rewriting upstream). If a run finds NO new upstream commit and no
+fresh offline item, that is the first of the two consecutive empty runs; if the
+next run is also empty, apply the stop condition (log, push, PushNotification
+John that the queue is exhausted, disable trigger `trig_0122USPQjKHiBm1L1aRzvLuc`).
+Upstream sync stays cherry-pick-only.
