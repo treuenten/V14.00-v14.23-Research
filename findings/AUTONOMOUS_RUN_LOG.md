@@ -289,3 +289,25 @@ read it and 137 docs cite it, so deleting it would break CI.
 - P6 (maintainer): `AGENT_PROMPT.md` / `AI_HANDOFF_PROMPT.md` point agents to the
   gitignored `CLAUDE.md` and (AI_HANDOFF) an old repo URL. Propose repointing to
   `findings/DEAD_ENDS.md` and `CONTRIBUTING.md`; minimal edit, do not rewrite.
+
+## 2026-12-11, run 12 (`3743b23`)
+
+- **P6 maintainer hygiene — handoff prompts.** `AGENT_PROMPT.md` and
+  `AI_HANDOFF_PROMPT.md` told agents to read the gitignored `CLAUDE.md` for the
+  dead-ends list and probe template, but a fresh clone (both say "clone it
+  first") never has it. Repointed those references to the committed
+  `findings/DEAD_ENDS.md` (the moved dead-ends list, 237 entries) and
+  `CONTRIBUTING.md` ("Writing Probes"), and corrected the stale repo name
+  (`ps5-14.10-research` → `V14.00-v14.23-Research`, same owner). Dated note on
+  each file; content otherwise unchanged. These are plain-text refs, so the new
+  link audit does not catch them — found by manual review.
+
+### Backlog status
+
+- P3b (exploit-code primitive review), P6 (handoff prompts) and P7 (broken-link
+  audit) are now closed. The exploit-review series found and fixed four clear
+  static bugs (runs 5–9) and left the console-dependent items documented.
+- Remaining candidates are all console-gated or maintainer-preference calls
+  (e.g. the IPMI syscall-622 argument order, the 14.00-vs-14.22 offset
+  assumptions) — nothing further is safely actionable offline without John's
+  direction.
