@@ -856,17 +856,39 @@ every commit (`verify_offline` py3 + py3.11 rc=0, 643→650 tests; `scrub_check
     `readFirst()` fallback); and `exploit/*.js` (fork strictly ahead, run-18 recon
     re-confirmed).
 
-**Exact next step for run 20.** Upstream sync and P5 are DONE; the fork is fully
-reconciled with `e7f02fe5`. Do the normal sync first (`git fetch upstream master`;
+- **`a1da9a6f` — completed P3b `exploit/` review coverage.** The earlier passes
+  named `kernel.js`/`arw.js`/`boot.js`/`rop.js`/`payload.js`/`krecon.js`/`kprobe.js`
+  but not the bootstrap/conversion/userland-helper layer. Read `core.js`,
+  `main.js`, `call.js`, `arena.js`, `userland.js` static + offline; **no clear
+  static bug found.** Verified: `FW_VERSION` set by `version.init()` before
+  `main.js` reads it; `core.js` parses the UA minor as hex (so `14.10`/`14.22`
+  hit the offset filenames); `call.js` bounds the return offset and keeps `rsp`
+  reconstruction under 2^53; `arena` `malloc` returns a Number so `userland.js`'s
+  `buffer + Number(done)` is never a `BigInt+Number` TypeError; `sysctlbyname`
+  `{0,3}` mib; `send_network` network byte order; the `core.js` `SYSCALL` table is
+  already pinned by `test_exploit_syscall_numbers.py`. Hardening (test-only):
+  added `exploit/core.js` to `tools/test_abi_constants.py` `MODULES` so the
+  `AF_INET`/`AF_INET6`/`SOCK_STREAM`/`SOL_SOCKET` *definitions* (previously only
+  checked at use sites) are pinned — the D7 class, closed at source; all canonical,
+  suite stays green. RE'd struct offsets stay `[REPORTED]` (console-dependent).
+  Review doc updated with a "Run 19" coverage section.
+
+**Exact next step for run 20.** Upstream sync, P5, and the P3b `exploit/` review
+are all DONE; the fork is fully reconciled with `e7f02fe5` and every `exploit/`
+module has now been read (every clear static bug fixed with a repro+test; the
+console-dependent items D1–D15 + the run-19 RE'd-offset notes are documented, not
+changed, per John's rule). Do the normal sync first (`git fetch upstream master`;
 if it moved past `e7f02fe5`, evaluate/port the new commits with fork grading).
-Then the primary open project is **P3b — finish the `exploit/` code review**
-(`kernel.js` ~3680 lines + `arw.js`). START by reading
-`findings/EXPLOIT_CODE_REVIEW_2026-12-11.md` to see how far the existing review
-got and which files/sections remain; continue from there. Rules (John's decision):
-read `exploit/`, fix only *clear* bugs and ONLY with a Node repro + a regression
-test (node-guarded `skipUnless`), minimal diff, offline; never change exploit
-behaviour for a valid chain; document (don't fix) anything whose correctness needs
-a console run. Secondary: P7 hygiene (stale dated headers; `link_audit` already
-green). **Stop-condition counter: still 0** — run 19 did substantial worthwhile
-work (kernel-recon port + new P5 tooling + full reconciliation close). The queue
-is NOT exhausted (P3b remains). Upstream sync stays cherry-pick/port-only.
+Then the remaining backlog item is **P7 — repo hygiene**: `link_audit` is already
+green (no broken intra-repo links), so the work is stale dated headers / status
+lines that disagree with the current grade set (the TODO/DISCOVERIES audit prose
+is pinned; look for *un-pinned* docs whose headline predates a correction).
+**Stop-condition note:** the big blocker (kernel R/W, KASLR on 14.00) needs a
+console and cannot be advanced offline, so after P7 the offline queue is close to
+exhausted. Counter is **still 0** — run 19 did substantial worthwhile work
+(kernel-recon port + P5 tooling + reconciliation close + P3b completion). Run 20
+should do P7 if a real item exists; if run 20 AND run 21 both find no new upstream
+commit and no genuine fresh offline item, that is the two consecutive empty runs —
+then log it, push, PushNotification John that the offline queue is exhausted, and
+disable trigger `trig_0122USPQjKHiBm1L1aRzvLuc`. Upstream sync stays
+cherry-pick/port-only; never fabricate a console result to keep the queue alive.
