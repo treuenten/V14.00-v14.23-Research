@@ -53,10 +53,12 @@ as **tested and blocked on retail 14.00/14.10**, not as an open "untested" gate.
 
 ## 2. Worker-thread hijack is [REPORTED], and its only committed run failed
 
-`chain-01` and `chain-03` use a pre-sandbox Worker-stack hijack for concurrency and describe
-it as "bench-proven". This fork grades it **[REPORTED]**: the only committed raw Worker run
-failed (`KRW_WORKER no_libkernel_base`), and the notes record no ROP chain executing through a
-Worker. (`README.md`, root, "[REPORTED] Worker-thread hijack for concurrency on 14.00".) Read
+Several ported chains (`chain-01`, `chain-03`, `chain-04`, `chain-05`, `chain-06`, `chain-07`,
+`chain-08`, `chain-09`) use a pre-sandbox Worker-stack hijack for concurrency and describe its
+plant+wake methodology as "bench-proven" (they already caveat, correctly, that actually issuing
+a syscall from the hijacked worker was never completed). This fork grades the hijack
+**[REPORTED]**: the only committed raw Worker run failed (`KRW_WORKER no_libkernel_base`), and the
+notes record no ROP chain executing through a Worker. (`README.md`, root, "[REPORTED] Worker-thread hijack for concurrency on 14.00".) Read
 "bench-proven" as *reported in bench notes*, not a committed on-device success - and see item
 1: the WebKit process is threadless, so this path is itself a race that does not start on
 14.00/14.10.
