@@ -50,6 +50,7 @@ SAFE_TEST_MODULES = (
     "tools.test_layout_pages",
     "tools.test_link_audit",
     "tools.test_p691_rip2_slots",
+    "tools.test_p900_sys622_logic",
     "tools.test_parse_beacons",
     "tools.test_poc_batch_validation",
     "tools.test_probe_js_syntax",
