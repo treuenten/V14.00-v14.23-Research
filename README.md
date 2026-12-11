@@ -22,7 +22,7 @@ Legend: **[PROVEN]** demonstrated on a real console, **[ANALYSIS]** designed or 
 
 ### Proven on retail hardware
 
-- **[PROVEN] WebKit code execution on retail 14.00.** The chain fired six separate times in one 15 minute window with real `getpid` verdicts (PIDs 91, 92, 175, 79, 80, 157). See [`findings/state/STATUS.md`](findings/state/STATUS.md).
+- **[PROVEN] WebKit code execution on retail 14.00.** The chain fired six separate times in about 31 minutes on 2026-12-07 (19:32 to 20:04, 6 PID verdicts from 113 attempts) with real `getpid` verdicts (PIDs 91, 92, 175, 79, 80, 157). See [`findings/state/STATUS.md`](findings/state/STATUS.md) and the raw log [`details/console-logs/beacons_20261207_192754.log`](details/console-logs/beacons_20261207_192754.log).
 - **[PROVEN] Forged-vtable RIP control on 14.00.** A six-part plant walks oracle to client to self to vtable and returns cleanly through an attacker-planted `CSSFontFaceSet` client vtable slot. 16 clean controlled returns banked, survival jumps from roughly 8% walk-only to roughly 50% with the plant. See [`findings/state/STATE.md`](findings/state/STATE.md).
 - **[PROVEN] In-process arbitrary read on 14.00** via the CSS style-read oracle, used to read live function pointers out of `.data.rel.ro` vtables.
 - **[PROVEN] Real syscalls executing from the ROP chain on 14.00:** `shm_open(SHM_ANON)`, `mmap(RW)`, `mmap(PROT_RWX)`, `socket(AF_INET, SOCK_DGRAM)`, `sendto` (confirmed by actual UDP exfil data), `nanosleep`, and a PS5 notification request, all driven from the chain.

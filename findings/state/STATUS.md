@@ -98,6 +98,14 @@ Payload swap: `python scripts/deploy_payload.py <name>` (forge, full_forge, mega
 
 **EXPLOIT RELIABILITY ISSUE:**
 - Exploit fired 6 times successfully (PIDs 91,92,175,79,80,157) in first 15 min
+  - *Correction 2026-12-11 [M]:* `details/console-logs/beacons_20261207_192754.log` puts the six
+    `VERDICT <pid>` lines at 19:32:10, 19:34:24, 19:47:30, 19:50:16, 19:52:53 and 20:03:40, so the
+    six fires span about 31 minutes, not 15 (the first three fall within 15). The same span holds
+    113 `BOOT` attempts: 6 PID verdicts, 69 `EARLY_PLAN_GEOMETRY_DRIFT`, 17 `PACKED_CLEANUP_UNSAFE`,
+    1 `INCONCLUSIVE_THENABLE_STAGE_BOUNDS`, the rest silent. For all six, the `PIVOT_POST` line
+    logged in the same minute has a result high dword equal to the PID (e.g. `0x5b` = 91, `0x4f` = 79;
+    beacon lines can arrive out of order, so match by time, not by the preceding line). The same
+    log records two more fires later (PIDs 93 and 94 at 20:32). Its only user agent is 14.00.
 - After rapid-fire attempts: heap fragmentation → GEOMETRY_DRIFT blocks all fires
 - Bypassing drift check → WEAKPTR_SHAPE_FIRST (addresses wrong)
 - Fix: FRESH PS5 + disciplined clicking (wait 30s between attempts)

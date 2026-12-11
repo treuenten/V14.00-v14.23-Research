@@ -68,5 +68,6 @@ reasoning lives under `findings/`. Dated captures use `<probe>_<YYYYMMDD>_<HHMMS
 | [`phase8_live_network`](./phase8_live_network/) | 4 |  |
 | [`phase9_kaslr_defeat`](./phase9_kaslr_defeat/) | 23 |  |
 | [`stages`](./stages/) | 1 |  |
+| (`probes/` root: `42f2`-`42i` ROP/phys-scan Lua probes, not in a phase directory) | 8 |  |
 
 > Totals: 3544 Lua, 97 JS, 402 HTML probe files across 62 types.

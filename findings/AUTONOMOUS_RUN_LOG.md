@@ -25,6 +25,27 @@ no new captures: every change is documentation, tooling or code reading.
   closed it on 2026-12-09 (hypothesis C). No task was opened, closed or regraded.
 - Offline suite: 545 tests OK (8 skipped); scrub check clean.
 
+## 2026-12-11, run 2
+
+- Merged three new upstream commits (#358, #360, #361) into the branch. No
+  conflicts; the scrub check stays clean on the new files.
+- Checked the README "What is in this drop" counts against the tree. The probe,
+  decompilation (417 = 145 ioctl + 130 IPMI + 70 syscall), capture (5,927) and
+  kernel-doc (52) numbers hold. The "402 HTML" count includes one symlink
+  (`p809fwd.html`). `probes/INDEX.md`'s per-directory table left out the 8 Lua
+  probes in the `probes/` root, so its rows summed to 4,035 against its own
+  4,043 total; added a row.
+- **Claim correction [M].** README and `findings/state/STATUS.md` said the 14.00
+  chain "fired six separate times in one 15 minute window". The raw log
+  `details/console-logs/beacons_20261207_192754.log` puts the six PID verdicts
+  (91, 92, 175, 79, 80, 157) between 19:32:10 and 20:03:40: about 31 minutes,
+  out of 113 attempts. The fires are real: every one has a same-minute
+  `PIVOT_POST` result equal to the PID, and the log's user agent is 14.00. Only
+  the window was overstated. README now states the span and attempt count and
+  links the raw log; STATUS.md keeps its original line with a dated correction
+  under it.
+- Offline suite: 545 tests OK (8 skipped); scrub check clean.
+
 ### Next candidates
 
 - `AGENT_PROMPT.md` / `AI_HANDOFF_PROMPT.md` still direct agents to CLAUDE.md
