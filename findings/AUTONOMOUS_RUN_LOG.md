@@ -173,12 +173,37 @@ read it and 137 docs cite it, so deleting it would break CI.
   kernel R/W whose offsets/ABIs need a console run to confirm). No clear static
   bug seen in the spots sampled.
 
+## 2026-12-11, run 7 (`06cf399`, `b89dc3c`)
+
+- **Merged upstream** (`06cf399`): upstream commit `2d89de2` removed
+  `TWITTER_POST.md`, `DISCORD_POST.md` and the README "Support"/PayPal section.
+  Merged into the branch per the standing rule (merge, never rebase). So the
+  posts John asked us to leave alone are now gone by upstream's own decision,
+  not ours; no claim grading touched, both audits still pass.
+- **P5 done: kernel docs' function addresses cross-checked** against
+  `kernel-14.22-function-names.tsv` (`b89dc3c`). New
+  `tools/kernel_symbol_crosscheck.py` resolves every `func_`/`sub_` reference in
+  `findings/kernel` + `findings/state` (42 across 58 docs) against the 25,150-row
+  table; all are exact function entries. Write-up:
+  `findings/KERNEL_SYMBOL_CROSSCHECK_2026-12-11.md`. Highlights:
+  - Corroborated: the two "returns 0 hardcoded" gates are named
+    `return_zero_stub_second` / `stub_return_zero_5`; `sub_80811680` is
+    `ctx_flag_test_bit62`; `sub_80812030` is `sys_is_devmode_enabled`;
+    jitshm cred check is `proc_has_cap_bit_5e_or_vnode_check`.
+  - **Disagreement for the author:** `func_0xffffffff80991c10` — a doc calls it
+    "the 64-bit fetch-from-user routine", the table says `fd_get_file_wrapper`.
+    The decompiled frame-walk using it should be re-checked.
+  - **Not backed by this table:** the debug-menu sysctl handler address
+    `0xeb8930` and `dce_close` `0x8a1c90` are not function entries here.
+- Exploit-code review is unpaused (John said keep going); the deep `kernel.js`
+  read is the remaining P3b item.
+
 ### Next candidates
 
-- P5: cross-check findings/kernel/*.md against kernel-14.22-function-names.tsv
-  (doc consistency only).
+- P3b: careful read of `kernel.js` (~3680 lines) and `arw.js` calibration/ABI;
+  clear static bugs only, each with a Node repro + test, document the rest.
 - P6 (maintainer): `AGENT_PROMPT.md` / `AI_HANDOFF_PROMPT.md` still send agents
   to the gitignored CLAUDE.md for dead ends and the probe template, and
   AI_HANDOFF names an old repo URL. Propose pointing to `findings/DEAD_ENDS.md`
   and `CONTRIBUTING.md#writing-probes`; do not rewrite.
-- Paused, needs John: further review of the exploit chain code (P3 remainder).
+- P7: repo-hygiene link/stale-header sweep of findings/ docs.
