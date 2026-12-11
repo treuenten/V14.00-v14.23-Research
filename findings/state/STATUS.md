@@ -86,6 +86,18 @@ Payload swap: `python scripts/deploy_payload.py <name>` (forge, full_forge, mega
 - All 19 JS files pass syntax check ✅
 
 ### LIVE CONSOLE RESULTS (2026-12-07 evening)
+
+> **Correction 2026-12-11 [M]:** the evidence audit
+> (`findings/README_CLAIMS_AUDIT_2026-12-11.md`, claim C) could not find raw
+> support for this block. In the committed 2026-12-07 logs, only getpid runs
+> from the chain (the PID verdicts below); none of shm_open/SHM_ANON, the mmap
+> returns `0x200C9C000`/`0x200CA0000`, `nanosleep` or any UDP/pcap exfil capture
+> is in the tree. The one chain-driven `notify = 0x1` is in a 2026-11-30 log with
+> no firmware line. "RWX WORKS! NO W^X" has no raw backing and conflicts with
+> `findings/EXPLOIT_CHAIN_DESIGN.md` / `findings/PROGRESS_AUDIT.md` (W^X
+> enforced). The list below is kept as the original claim; treat it as
+> unverified against committed raw data.
+
 **PROVEN ON PS5 14.00 (from actual UDP data):**
 - shm_open(SHM_ANON) = fd 17 → **WORKS from sandbox!**
 - mmap(NULL, 0x4000, PROT_RW) = 0x200C9C000 → **WORKS!**

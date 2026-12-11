@@ -104,6 +104,7 @@ class OfflineVerificationCliTests(unittest.TestCase):
             "tools.test_p691_rip2_slots",
             "tools.test_parse_beacons",
             "tools.test_probe_js_syntax",
+            "tools.test_readme_claims_audit",
             "tools.test_regen_archives",
             "tools.test_remaining_cve_triage",
             "tools.test_render_progress",

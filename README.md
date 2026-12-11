@@ -20,6 +20,19 @@ WebKit userland exploitation, kernel attack-surface analysis, and a reproducible
 
 Legend: **[PROVEN]** demonstrated on a real console, **[ANALYSIS]** designed or decompiled but not yet run on hardware, **[REPORTED]** asserted in notes or external, **[CLOSED]** tested and ruled out.
 
+> [!NOTE]
+> **Evidence-grading audit (2026-12-11).** An offline re-check of the [PROVEN]
+> claims below against the *committed* raw captures found several overstated
+> relative to the raw data in this tree: some rest on captures that were never
+> committed (the ROP-chain syscall results and UDP exfil, the ~4 KB reclaim, the
+> cited KRECON pivot run, the USB HID descriptor), and some counts or firmware
+> labels are not borne out by the raw logs. The primitives with committed
+> beacons are real (getpid from the chain, the FontFace 192 B reclaim, the
+> style-oracle pointer reads, `/dev/hid`+`/dev/usbctl` reachability). Grades
+> below are **unchanged pending maintainer review**; see
+> [`findings/README_CLAIMS_AUDIT_2026-12-11.md`](findings/README_CLAIMS_AUDIT_2026-12-11.md)
+> and `python tools/readme_claims_audit.py` for the per-claim detail.
+
 ### Proven on retail hardware
 
 - **[PROVEN] WebKit code execution on retail 14.00.** The chain fired six separate times in about 31 minutes on 2026-12-07 (19:32 to 20:04, 6 PID verdicts from 113 attempts) with real `getpid` verdicts (PIDs 91, 92, 175, 79, 80, 157). See [`findings/state/STATUS.md`](findings/state/STATUS.md) and the raw log [`details/console-logs/beacons_20261207_192754.log`](details/console-logs/beacons_20261207_192754.log).
