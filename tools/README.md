@@ -19,6 +19,23 @@ failure or scientific verdicts. No console contact or Lua evaluation. See the
 [ledger guide](../findings/RESEARCH_EVIDENCE.md) for matching rules, exit codes,
 provenance limits and how this complements the existing upstream audits.
 
+## scrub_check.py
+
+Finds data that must not be published: LAN or public IP addresses (documentation
+ranges such as `203.0.113.x` are fine), MAC addresses, email addresses, private
+keys and common token formats (standard library only):
+
+```bash
+python tools/scrub_check.py --staged     # files staged for commit
+python tools/scrub_check.py details/     # explicit files or directories
+python tools/scrub_check.py              # every git-tracked file
+```
+
+Exit 0 means nothing was flagged; 1 means findings were printed as
+`path:line: kind: value`. Add `scrub:ok` to a line that has to keep a flagged
+value. See the [scrub checklist](../CONTRIBUTING.md#scrub-checklist) for what it
+cannot detect.
+
 ## audit_p693_walk.py
 
 Offline cross-check of committed P693 walk beacons (no PS5, no probe run):

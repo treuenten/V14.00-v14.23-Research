@@ -33,6 +33,41 @@ Chat is not the record. A finding still lands in this repository as a probe, a c
 4. Test if you can (see below)
 5. Open a PR with a clear description of what you're testing and why
 
+## Scrub checklist
+
+This repository is public, and captures are copied in from a real home network.
+Before you commit, check that nothing below survives in probes, captures, logs,
+screenshots or notes:
+
+- **Network addresses.** No LAN (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`) or
+  public IP addresses of your own. Use the RFC 5737 documentation ranges instead:
+  the convention here is `203.0.113.21` for the 14.10 console and other
+  `203.0.113.x` / `198.51.100.x` / `192.0.2.x` addresses for hosts.
+- **Hostnames and URLs** of your own servers, VPS, tunnels or DNS names.
+- **Hardware identifiers.** MAC addresses, console serials and IDs, controller
+  pairing data, USB serial strings.
+- **Accounts and personal data.** PSN online IDs and account numbers, email
+  addresses (use `@users.noreply.github.com` for git authorship), real names
+  that are not already in `CONTRIBUTORS.md`, and anything visible in screenshots.
+- **Credentials.** API tokens, SSH or TLS private keys, webhook URLs, passwords.
+- **Firmware images.** Do not commit PUPs, decrypted firmware or extracted
+  system images; reference them by version and hash.
+
+`tools/scrub_check.py` finds the machine-detectable part of this list (IP and
+MAC addresses, email addresses, private keys and common token formats):
+
+```bash
+python3 tools/scrub_check.py --staged   # what you are about to commit
+python3 tools/scrub_check.py details/   # a directory of new captures
+python3 tools/scrub_check.py            # every tracked file
+```
+
+It exits 1 on a finding and prints `path:line: kind: value`. It can't see
+hostnames, PSN names, serials or screenshots, so read those yourself. If a probe
+needs a non-documentation address on purpose (for example a synthetic route
+target), add `scrub:ok` to that line. The offline suite runs the same check
+over every tracked file, so CI fails on a leak.
+
 ## Evidence Grades
 
 Claims in result docs and PR descriptions carry a grade tag:

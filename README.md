@@ -79,7 +79,7 @@ Everything above is yours to clone, read, run offline, and extend. The one thing
 | [`details/`](details/) | Raw dumped console data: result captures by type, `kernel-decomp/` decompilations, scrubbed `console-logs/`. |
 | [`tools/`](tools/), [`tests/`](tests/) | Offline analysis and the verification harness. |
 
-A fuller explanation of the workflow and conventions is in [`CLAUDE.md`](CLAUDE.md).
+A fuller explanation of the workflow and conventions is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Research progress
 
@@ -119,7 +119,7 @@ If this work helps you, or you just want to fuel the grind (consoles, hardware, 
 Independent replication is the most valuable contribution. Please:
 
 - bring **evidence**, a probe and the console capture it produced, and grade it (`[M]` measured, `[R]` reported, `[I]` inferred);
-- keep contributions **scrubbed** of IPs, MACs, URLs, console identifiers, keys, and personal data (see the checklist in [`CLAUDE.md`](CLAUDE.md));
+- keep contributions **scrubbed** of IPs, MACs, URLs, console identifiers, keys, and personal data (see the [scrub checklist](CONTRIBUTING.md#scrub-checklist); `python tools/scrub_check.py --staged` catches the machine-detectable part);
 - keep the offline suite green (`python tools/verify_offline.py`).
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.

@@ -118,7 +118,7 @@ Ten parallel max-effort agents produced deep forensic analysis, converging on a 
 
 | Probe | Purpose |
 |-------|---------|
-| [68a_doublefree_zone_overlap.lua](../../probes/phase16_kwrite/68a_doublefree_zone_overlap.lua) | Zone corruption detection: accumulation + cross-subsystem + cross-kill |
+| [68a_doublefree_zone_overlap.lua](../../probes/phase16_kwrite/68a2_doublefree_zone_overlap.lua) | Zone corruption detection: accumulation + cross-subsystem + cross-kill |
 | [68d_624_heap_oracle.lua](../../probes/phase16_kwrite/68d_624_heap_oracle.lua) | 7-section VM-op oracle characterization |
 
 ---
@@ -342,7 +342,7 @@ The three zone attribution errors (0x1ab5890 ↔ 0x1ab5a50 swapped) do not affec
 | [69e_solinger_spray_readback.lua](../../probes/phase16_kwrite/69e_solinger_spray_readback.lua) | Socket creation spray with SO_LINGER sentinel + getsockopt readback | AUDITED |
 | [69f_evf_spray_readback.lua](../../probes/phase16_kwrite/69f_evf_spray_readback.lua) | Dedicated EVF spray with sentinel bits + 543/542 readback | AUDITED, ABI-fixed |
 | [69g_submit_during_delete.lua](../../probes/phase16_kwrite/69g_submit_during_delete.lua) | **3-thread submit-during-delete (ONLY true UAF path)**: delete-A + main submit + delete-B | Agent-written |
-| [69h_high_volume_spray.lua](../../probes/phase16_kwrite/69h_high_volume_spray.lua) | 4096-evf cache drain + double-free + 128-evf spray with sentinel readback | Written, audited |
+| [69h_high_volume_spray.lua](../../probes/phase16_kwrite/69h2_evf_namedobj_volume_spray.lua) | 4096-evf cache drain + double-free + 128-evf spray with sentinel readback | Written, audited |
 | [69i_aio_cmd2_class23.lua](../../probes/phase16_kwrite/69i_aio_cmd2_class23.lua) | AIO cmd=2 (write) and class=2/3 lifecycle + double-free | Agent-written |
 | [69j_sioc_ioctl_kaslr.lua](../../probes/phase16_kwrite/69j_sioc_ioctl_kaslr.lua) | Socket-level SIOC* ioctl KASLR scan (never tested before) | Agent-written |
 | [69k_dlsym_deep_sweep.lua](../../probes/phase16_kwrite/69k_dlsym_deep_sweep.lua) | Deep dynlib_dlsym(591): 39 modules × 68 symbols + wildcard handles + kernel symbol speculation | Written, audited |
@@ -350,7 +350,7 @@ The three zone attribution errors (0x1ab5890 ↔ 0x1ab5a50 swapped) do not affec
 | [69m_read_gadget_scan.lua](../../probes/phase16_kwrite/69m_read_gadget_scan.lua) | Full eboot RX scan for memory-read gadgets (mov rax,[rdi]; ret etc.) | Agent-written |
 | [69n_663_mode_sweep.lua](../../probes/phase16_kwrite/69n_663_mode_sweep.lua) | 663 wait_mode parameter sweep (4th arg never tested beyond default) | Agent-written |
 | [69o_poll_close_race.lua](../../probes/phase16_kwrite/69o_poll_close_race.lua) | High-volume poll+close race for CVE-2026-45251 (5000 iters) | Agent-written |
-| [69p_namedobj_reclaim.lua](../../probes/phase16_kwrite/69p_namedobj_reclaim.lua) | Namedobj zone overlap test: sequential AIO free → namedobj spray → 624 delta | Written, audited |
+| [69p_namedobj_reclaim.lua](../../probes/phase16_kwrite/69p3_namedobj_reclaim.lua) | Namedobj zone overlap test: sequential AIO free → namedobj spray → 624 delta | Written, audited |
 
 ### Probe Priority Order (for PS5 execution)
 
