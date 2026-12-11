@@ -63,6 +63,7 @@ SAFE_TEST_MODULES = (
     "tools.test_state",
     "tools.test_sys622_bitmap",
     "tools.test_sys622_prose",
+    "tools.test_syscall_chain_alloc",
     "tools.test_syscall_labels",
     "tools.test_task_db",
     "tools.test_tester_hub_loader",
