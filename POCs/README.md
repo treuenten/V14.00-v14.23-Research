@@ -55,6 +55,15 @@ are included because mapping the kernel attack surface is real work; they are **
 | [09](09-sysctl-oid-krw-delivery.md) | sysctl OID kind-flip | A kernel R/W **delivery** mechanism that needs a corruption primitive it does not have. |
 | [10](10-jailbreak-endgame-ucred.md) | Jailbreak endgame | The ucred/rootvnode patch roadmap that begins "we have kernel read/write" - a capability the project has not achieved. |
 
+## Heap-spray / grooming primitive (reported on 14.00, [R])
+
+Distinct from the static-only docs 07-10: this one is reported working on a retail console, but it is a
+heap-grooming building block, not a corruption primitive.
+
+| # | Primitive | What it is |
+|---|---|---|
+| [11](11-namedobj-heap-spray-primitive.md) | namedobj heap-spray (557/558) | `namedobj_create/delete` give alloc/free/reclaim in the 32-byte malloc zone with 8 controlled bytes per object - reported working on retail 14.00 via live UDP telemetry (fork grade `[R]`, not upstream's `[M]`; see the fork note at the top of the doc). A heap-grooming building block; **not** kernel R/W, UAF, or corruption. The arbitrary-free and type-confusion leads from it are `[I]` unproven, and the 14.22 decomp layout it cites is not in this fork's corpus. |
+
 ## Full-chain candidates, ranked by honest odds
 
 The ranked index [00-FULL-CHAINS-RANKED.md](00-FULL-CHAINS-RANKED.md) composes the primitives above into
