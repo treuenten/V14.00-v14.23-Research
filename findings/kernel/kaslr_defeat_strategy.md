@@ -14,6 +14,18 @@ addresses on 14.00 until we defeat KASLR at runtime.
 - pidhashtbl offset from base: `0xffffffff837c9e38 - 0xffffffff80210000 = 0x15B9E38`
 - allproc offset from base: `0xffffffff837c9ea0 - 0xffffffff80210000 = 0x15B9EA0`
 
+> **[fork correction 2026-12-11]** Three of the base-relative results above are
+> arithmetically wrong — each dropped `0x2000000`. Verified offline:
+> `0xffffffff8404b510 - 0xffffffff80210000 = 0x3E3B510` (rootvnode, **not** 0x1E3B510);
+> `0xffffffff837c9e38 - 0xffffffff80210000 = 0x35B9E38` (pidhashtbl, **not** 0x15B9E38);
+> `0xffffffff837c9ea0 - 0xffffffff80210000 = 0x35B9EA0` (allproc, **not** 0x15B9EA0);
+> and `0xffffffff837c9e30 - 0xffffffff80210000 = 0x35B9E30` (pidhash_mask).
+> prison0 (`0x2C26FE0`) is correct. The absolute addresses are the committed
+> ground truth (findings/kernel/verified_offsets_14.22.md, confirmed); only these
+> base-relative results were mis-copied — into `exploit/native/kernel.js`
+> `KERN_OFFSETS['14.22']`, now fixed (see tools/test_kernel_js_static_fixes.py).
+> Original (wrong) lines kept above for history.
+
 ### From prior 14.10 testing (KRECON)
 - Kernel build: `r230171/releases/14.10 Sep 28 2026 02:18:33`
 - sysctl kern.version returns the build string (readable from sandbox)
