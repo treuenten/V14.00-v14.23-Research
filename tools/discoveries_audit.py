@@ -496,7 +496,9 @@ AUDIT: tuple[Entry, ...] = (
           "pointer; the H5 part of the row is analysis.",
           (has(L1204, r"HEXDUMP kaslr_reply2?\+0x3c\|04050110[0-9a-f]{16}00000037"),)),
     Entry("mmap(PROT_RWX) WORKS on PS5 14.00", "REPORTED",
-          "PID 85 (beacons_20261207_192634.log) logs getpid, then POC_ERR POC_CALL.",
+          "PID 85 (beacons_20261207_192634.log) logs getpid, then POC_ERR POC_CALL. Until the "
+          "2026-12-11 boot.js fix, calls queued before a rejected one still ran, so part of "
+          "the plan may have run unobserved; nothing committed shows what it returned.",
           (has("beacons_20261207_192634.log", r"\] VERDICT 85$"),
            has("beacons_20261207_192634.log", r"POC_ERR POC_CALL"))),
     Entry("shm_open(SHM_ANON) WORKS on PS5 14.00", "REPORTED", UDP),

@@ -68,6 +68,13 @@ these rows be re-graded.
      "AF_ROUTE AUTHOR reflection did not leak on tested 14.00 runs", which the
      committed replies back (no RTA_AUTHOR). The corrected AUTHOR row (#357,
      grade S) narrows both.
+5. **A batch-validation bug blurs the PID 85 evidence** (fixed 2026-12-11 in
+   `exploit/native/boot.js`, regression test `tools/test_poc_batch_validation.py`).
+   The POC batch check queued each `poc_run()` call as it validated it, so when
+   a later call failed (`POC_ERR POC_CALL`) the earlier ones still ran. It also
+   accepted address 0, which is the load-gadget target on 13.60 and 14.10. So
+   PID 85 may have run part of its plan after the logged error; the beacons
+   cannot show which calls, or what they returned.
 
 ## Per-row grades
 
@@ -148,7 +155,7 @@ without flags to see the raw lines and counts behind each grade.
 | mdbg_service(601) ABI CORRECTED | REPORTED | the result travelled by UDP or stage dump, and no UDP/stage capture is committed |
 | mdbg cmd 0x11 CRASHES | REPORTED | the result is a console notification; its text is not in any committed capture |
 | AF_ROUTE AUTHOR reflection did not leak | PARTIAL | The committed 12-04 replies carry rtm_addrs=0x37 (no RTA_AUTHOR) and no kernel pointer; the H5 part of the row is analysis. |
-| mmap(PROT_RWX) WORKS on PS5 14.00 | REPORTED | PID 85 (beacons_20261207_192634.log) logs getpid, then POC_ERR POC_CALL. |
+| mmap(PROT_RWX) WORKS on PS5 14.00 | REPORTED | PID 85 (beacons_20261207_192634.log) logs getpid, then POC_ERR POC_CALL. Until the 2026-12-11 boot.js fix, calls queued before a rejected one still ran, so part of the plan may have run unobserved; nothing committed shows what it returned. |
 | shm_open(SHM_ANON) WORKS on PS5 14.00 | REPORTED | the result travelled by UDP or stage dump, and no UDP/stage capture is committed |
 | mmap(PROT_RW) WORKS | REPORTED | the result travelled by UDP or stage dump, and no UDP/stage capture is committed |
 | 400-pair mode (half memory) | PARTIAL | WINNER 342/344 occurs only when calibrated 335/337; re-calibrating to 342/344 moved WINNER to 349/351 (WINNER tracks the calibration), and no 400-pair boot reached a PID verdict. |
