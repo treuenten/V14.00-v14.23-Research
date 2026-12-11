@@ -397,3 +397,66 @@ sync should again cherry-pick new useful commits, not merge.
 Exact next step for the next run: upstream sync = cherry-pick only (never merge
 the unrelated history). Then resume/act on the in-progress exploit static-audit
 workflow's verified findings (see below).
+
+## 2026-12-11, run 14 — upstream `POCs/` cherry-pick + acted on the exploit static-audit
+
+Substantial run with two threads: (1) finished the upstream `POCs/` cherry-pick,
+(2) completed and acted on the read-only exploit static-audit workflow
+(`wf_0705211a-a42`, 16 agents, 0 errors).
+
+**POCs/ cherry-pick (`c0915c8d`).** Upstream's newest commit `ecdf0fa8` added a
+`POCs/` directory (8 files, per-stage WebKit->kernel write-ups with graded
+evidence). Imported into the fork, verbatim, because the docs grade *more*
+conservatively than even upstream's own `PROGRESS_AUDIT.md` (uncommitted /
+externally-attributed captures are `[R]`, not `[M]`; "no kernel R/W" throughout),
+so no downgrade rewrite was needed. Before import: confirmed all 55 cited in-repo
+evidence paths exist in the fork; confirmed `link_audit` resolves the `POCs/`
+relative links; sampled load-bearing `[M]` numbers against the committed captures
+(POC04 getpid=0x22a/socket=0x16/close=0x0; POC05 base ...91800000/last ...979FF000;
+POC03 fontStateChanged@+0x18, V65 0x41414141). Dated fork-note in `POCs/README.md`
+records the import + verification.
+
+**Exploit static-audit — acted on verified findings.** The workflow finished:
+10 verified findings (1 refuted) + 5 completeness-critic gaps. I re-verified
+every one here against committed ground truth before acting.
+
+- **Fixed offline** (behaviour-preserving / docs only), each with a regression
+  test registered in both manifests:
+  - `b5f085a7` — `build_syscall_chain_buf` chain buffer under-allocated by 88
+    bytes (trailing sleep block is a full `qwords_per_call`, reserved `+4`);
+    silently overflowed the arena and clobbered `inf_ts`. Fix = reserve
+    `qwords_per_call`. Test `tools/test_syscall_chain_alloc.py` (static +
+    node-exec repro).
+  - `69aa1811` — `__stack_chk_guard` RVA `0x39AC310` -> `0x394C310` (arithmetic
+    error) in `kernel.js:730`, `DISCOVERIES.md:230`, `insane_ideas_BANK:177`,
+    each with a dated correction note. Comment/doc only. Test
+    `tools/test_kaslr_guard_rva.py`.
+- **Documented, not changed** (console-dependent; `2f2ec2ef`, new section in
+  `EXPLOIT_CODE_REVIEW_2026-12-11.md`): compat10.pipe(42) ABI misuse on the
+  primary pipe-upgrade R/W path (`pipe_create`, PHASE 8 — **highest priority**)
+  and in dead `kprobe_msgpeek`; pktopts nexthop(+0x08 vs decomp +0x18) /
+  rthdr(+0x68 vs +0x70) offsets; `krecon` rtm_version/type byte swap (vs
+  ALL_PROBES + the correct `kernel.js` sibling); `cr_sceAttr` bit 31 vs the
+  committed privilege gate (bits 24/25 + byte+0x83 bit0); `SO_RCVTIMEO=0x20`
+  (= SO_BROADCAST) vs committed `0x1006`; 14.10 offsets a byte-copy of 14.00
+  dropping `wk_load_rax_rdi_ret` (POC disabled on 14.10; corroborates POC06's
+  own `[R]` caveat); POC GDT-base store clobbered by per-call `pop_rax`;
+  `STREAM_PAIR_COUNT=800` vs the 13.60 `expected` block (per-firmware index
+  interaction — the audit's "must be 1700" is **not** a safe single-value fix,
+  so documented only).
+- **Refuted:** `FACE_CARRIER_COUNT=300`. Noted a test-coverage gap for
+  socket-option / ioctl / MSG_* / field-offset constants.
+
+Gate on every commit: `verify_offline` 624 (py3.13 + py3.11),
+`tests.test_offline_verification` 5/5, `readme_claims_audit`/`discoveries_audit`/
+`link_audit`/`kernel_symbol_crosscheck`/`scrub_check --staged` all green.
+
+**Exact next step for the next run:** the exploit static-audit is fully actioned
+(no offline fixes left). Highest-value remaining offline work, in order:
+(1) add the constant-pinning test from the coverage gap (socket options / ioctls
+/ MSG_* / rt_msghdr+cmsg offsets vs `findings/ALL_PROBES.md`) — this is
+offline-actionable and would have caught D6/D7; (2) re-check upstream for new
+commits past `ecdf0fa8` and cherry-pick only (never merge the unrelated history);
+(3) the documented console-dependent findings (D1-D9) are a ready worklist for a
+future console session — do NOT change exploit behaviour offline. Upstream sync
+remains cherry-pick-only.
