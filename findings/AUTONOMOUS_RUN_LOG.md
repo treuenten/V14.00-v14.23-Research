@@ -311,3 +311,45 @@ read it and 137 docs cite it, so deleting it would break CI.
   (e.g. the IPMI syscall-622 argument order, the 14.00-vs-14.22 offset
   assumptions) — nothing further is safely actionable offline without John's
   direction.
+
+## 2026-12-11, run 13 — UPSTREAM FORCE-PUSH: merge held for John's decision
+
+**Blocking decision needed; no merge performed.** On this hourly run's upstream
+sync, `upstream/master` had a FORCED update (`2d89de2f` → `0c485dee`). The new
+upstream history shares **no common ancestor** with this branch
+(`git merge-base HEAD upstream/master` exits non-zero; `2d89de2`, which an
+earlier run merged, is an ancestor of HEAD but not of the new `upstream/master`).
+So the trigger's "merge new upstream commits (merge, never rebase/force-push)"
+step cannot be done as a normal merge — only an `--allow-unrelated-histories`
+merge, which would conflict across every file that differs.
+
+Divergence is content-light despite the graph (same top-level layout, 63 paths
+differ): 41 modified, 20 only on this branch, 2 only upstream.
+- **20 only on this branch**: this session's + earlier runs' fork tooling and
+  docs — `AUTONOMOUS_RUN_LOG.md`, the audit tools (`discoveries_audit.py`,
+  `readme_claims_audit.py`, `kernel_symbol_crosscheck.py`, `link_audit.py`,
+  `scrub_check.py`) and their tests, the review/audit write-ups. These are the
+  gate tools the trigger itself requires. Additive; keep.
+- **2 only upstream**: `probes/phase13_webkit/p900_sys622_reachability.js` and
+  `tools/tests/test_p900_sys622_logic.js` (upstream's 12-11 sys622 bench).
+- **41 modified** include the graded docs this fork has been downgrading
+  (`README.md`, `DISCOVERIES.md`, `STATE.md`, `STATUS.md`) **and** upstream's own
+  doc refreshes, plus the core `exploit/*.js`.
+- **Upstream still has the RTHDR bug**: its `kernel.js` lines 1827/2055 are
+  `0x80`/`0x100` (the EINVAL bug this fork fixed to `0x78`/`0xF8` in `c0489dc`).
+  Upstream does NOT carry the fix.
+
+Why held, not merged: an unrelated-history merge would conflict on all 41 files
+and risks regressing this fork's dated downgrades and bug fixes; rebase/reset is
+forbidden by John's rules and would discard 262 commits of fork work. Which path
+to take (hold / selectively port upstream's 2 new files + doc updates with the
+same dated-downgrade treatment / full merge) is a judgment call on how John wants
+the fork to relate to the rewritten upstream — reported to him by push
+notification. **Until John decides, do NOT merge, rebase, reset or force-push;
+keep committing fork-only offline work to this branch.** The branch's gates all
+pass as-is.
+
+Exact next step for the next run: do NOT re-attempt the upstream merge; check
+whether John has answered the upstream-relationship question (push sent
+2026-12-11). Continue offline branch work (see the exploit static-audit workflow
+in progress this run).
