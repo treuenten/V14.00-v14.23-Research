@@ -227,7 +227,7 @@
 | ucred: cr_uid +0x04, cr_ruid +0x08, cr_prison +0x30, sceCaps +0x60/+0x68, sceAuthId +0x58 | verified_offsets_14.22.md | 2026-11-29 |
 | filedesc: fd_ofiles +0x00, fd_cdir +0x08, fd_rdir +0x10 | verified_offsets_14.22.md | 2026-11-29 |
 | [REPORTED 2026-12-11] **KASLR leak via PF_ROUTE: CONFIRMED WORKING on 14.00 console** (collab). Recipe: SO_USELOOPBACK + AF_INET6 + GENMASK padding + oversized AUTHOR. Leaked ptr = `&__stack_chk_guard` via `r15` in `route_output`. Slide is **64 KiB-aligned**. | collab (validated 14.00 console) | 2026-12-04 |
-| [REPORTED 2026-12-11] `__stack_chk_guard` unslid = `0xffffffff83b5c310`; RVA = `0x39AC310` from text base. **Firmware-stable 14.00↔14.22.** | collab | 2026-12-04 |
+| [REPORTED 2026-12-11] `__stack_chk_guard` unslid = `0xffffffff83b5c310`; RVA = `0x394C310` from text base. **Firmware-stable 14.00↔14.22.** _[corrected 2026-12-11, static audit: was `0x39AC310`; `0x83b5c310 − 0x80210000 = 0x394C310`. RVA is derived/informational; the leaked unslid value is the reported datum.]_ | collab | 2026-12-04 |
 | [REPORTED 2026-12-11] `slide = leaked_ptr − 0xffffffff83b5c310`; `KERNEL_BASE = 0xffffffff80210000 + slide` | collab | 2026-12-04 |
 | [REPORTED 2026-12-11] Leak target function: `rtsock_msg_buffer` = `0xffffffff80d09dd0` on 14.22. Guard in that frame's own slot, cross-checkable at `+0x20`. | collab | 2026-12-04 |
 | [REPORTED 2026-12-11] ~~⚠ DISPUTED kbase = 0xFFFFFFFFDB000000~~ — The PF_ROUTE recipe was correct but our implementation was broken (missing SO_USELOOPBACK). Now fixed. kbase on 14.00 bench was correct. | collab confirms | 2026-12-04 |
