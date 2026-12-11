@@ -617,3 +617,64 @@ fresh offline item, that is the first of the two consecutive empty runs; if the
 next run is also empty, apply the stop condition (log, push, PushNotification
 John that the queue is exhausted, disable trigger `trig_0122USPQjKHiBm1L1aRzvLuc`).
 Upstream sync stays cherry-pick-only.
+
+## 2026-12-11, run 17 (c0c90bb7 code+tests; docs this commit)
+
+- **Sync.** `git fetch origin` → already at `242cfb13`. `git fetch upstream
+  master` → no change, upstream HEAD still `5cede185` (already ported in run 16);
+  `git log 5cede185..upstream/master` empty. No new upstream work.
+- **Project (P3b, exploit/ review — the real backlog item).** Ran an exhaustive
+  7-way read-only adversarial static audit of `exploit/native/kernel.js` (six
+  contiguous functional blocks: constants/probes, KASLR-leak/recon/workers,
+  pipe/racer/H5, sysctl-OID/AIO/EVF/pktopts-kread, dump/cred/chains/pipe-upgrade,
+  jailbreak/firmware-tables) and all of `exploit/webkit/arw.js`, each pass primed
+  with the D1–D9 + already-confirmed list so only NEW issues surfaced. One block
+  (607–1190, AF_ROUTE leak) was re-run standalone after a schema abort.
+  **Every finding was hand-verified against committed decomp/captures before
+  acting** (the "verify every citation" rule).
+- **Fixed offline (4; commit `c0c90bb7`).** All on paths dead on retail 14.00
+  (jailbreak/pipe-R/W run only after kernel R/W, unsolved on 14.00); each fix is
+  behaviour-preserving or restores obvious intent vs committed ground truth:
+  (F17-1) `thr_param.rtp` off-by-4 `+0x44`→`+0x48` (FreeBSD layout;
+  behaviour-preserving, malloc zero-fills); (F17-2) 25 `Number(kaddr)+off`
+  truncation sites in `kernel_pipe_upgrade`/`kernel_find_proc`/`kernel_jailbreak`
+  → BigInt (PS5 kptr > 2**53 rounds in `Number()`; primitives already BigInt;
+  console-dependent *values* like `sceAuthId` left unchanged); (F17-3)
+  `KERN_OFFSETS['14.22']` rootvnode/pidhashtbl/pidhash_mask/allproc each
+  `0x2000000` too low vs the "confirmed" committed absolutes minus text base
+  (+ the two inline fallback literals; `kaslr_defeat_strategy.md` got a dated
+  correction note, originals kept); (F17-4) arw.js `getterPairs=1700`→
+  `${STREAM_PAIR_COUNT}` (telemetry-only). Regression test
+  `tools/test_kernel_js_static_fixes.py` (static + node repros) pins all four,
+  registered in `verify_offline` + the meta test.
+- **Documented, NOT changed (console-dependent; this commit, in
+  `EXPLOIT_CODE_REVIEW_2026-12-11.md` run-17 section).** D10 AIO
+  `nbytes`/`buffer` swap vs `sys_669_deep.md`; D11 `kernel_pktopts_spray` TCLASS
+  marker always EINVAL-rejected (path statically dead, like D4); D12
+  IPV6_PKTINFO kwrite frees target on a zero write / rejects `0xff` low byte
+  (per `ip6_setpktopt.c` case 0x2e); D13 `krw_kbase` never assigned → dead
+  debug-menu block (wiring it enables kernel writes, console outcome unobserved);
+  D14 AF_ROUTE `HDR_SIZE=92` vs proven `rt_msghdr`=152 (but `HDR=92` fired live
+  on 14.00 → no kptr, leak sanitized regardless); D15 `cr_sceAuthId=0x…007` vs
+  the committed `0x…010`/`0x…10003`; plus arw.js's firmware-shared JSC offsets
+  (unverified on 13.60). Each carries a verified committed citation.
+
+Gate on the code commit `c0c90bb7`: `verify_offline` 637 (py3 + py3.11;
+skipped 6/8), `tests.test_offline_verification` 5/5, `readme_claims_audit` /
+`discoveries_audit` / `kernel_symbol_crosscheck` / `link_audit` /
+`scrub_check` all green. This docs commit touches only Markdown (re-gated below).
+
+**Exact next step for the next run:** the offline backlog is now
+substantially exhausted — P3b (exploit/ review) has had a full adversarial
+line-by-line pass; the four clear static bugs it found are fixed+tested and the
+six console-dependent findings are documented. Remaining work is
+console/IDA-dependent (D1–D15 validations, the AIO/pktopts/PKTINFO remediations,
+the AF_ROUTE header, the debug-menu wiring, the dce_close ELF confirmation) and
+must NOT be actioned offline. Each run still does the upstream-sync step first
+and cherry-picks any new upstream commit (audit graded claims, hand-verify
+citations, record fork corrections as dated notes). **Stop-condition counter:
+still 0** — run 17 did substantial worthwhile work (a backlog project executed +
+4 fixes). If the NEXT run finds no new upstream commit AND no fresh offline
+item, that is the first of the two consecutive empty runs; a second empty run
+triggers the stop condition (log, push, PushNotification John that the queue is
+exhausted, disable trigger `trig_0122USPQjKHiBm1L1aRzvLuc`).
