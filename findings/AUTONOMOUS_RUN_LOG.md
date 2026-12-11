@@ -252,3 +252,19 @@ read it and 137 docs cite it, so deleting it would break CI.
 - P3b: finish the `kernel.js` read (IPMI/AIO/EVF/KASLR paths, pipe primitives)
   and `arw.js` calibration/ABI; clear static bugs only.
 - P6/P7 as in run 8.
+
+## 2026-12-11, run 10 (review doc)
+
+- **`arw.js` primitive read** (no code change). Read the WebKit ARW
+  (`exploit/webkit/arw.js`, 1581 lines), focusing on the self-contained,
+  offline-testable parts: the bit/byte helpers and the paired packer/verifier
+  routines. `float64_from_bits`/`put64`/`read_qword`/`ptr_at` are correct LE
+  packing with the documented >2^53 `Number` caveat. `pack_read_graph` agrees
+  field-for-field with `exact_packed_graph` (nodes A/C/V/B, non-overlapping
+  bytes 80–155), and `split_tail_dash` agrees with `exact_split_tail` and
+  round-trips through `float64_bits` before use. No clear static bug; the
+  reverse-engineered JSC offsets stay `[REPORTED]` (need a console capture).
+  Recorded in `findings/EXPLOIT_CODE_REVIEW_2026-12-11.md`.
+- This closes the P3b primitive-layer read (`kernel.js` + `arw.js`). The
+  remaining exploit-review surface (`boot.js`/`payload.js`/`rop.js`/`core.js`
+  already done in runs 5–7) has no outstanding clear static bug.
