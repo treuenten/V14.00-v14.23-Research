@@ -13,7 +13,7 @@ no new captures: every change is documentation, tooling or code reading.
   `CONTRIBUTING.md` replacing the README's pointer to the gitignored
   `CLAUDE.md`, and fixed four dead relative links.
 
-## 2026-12-11, run 1
+## 2026-12-11, run 1 (`206b1c3`)
 
 - Repointed the "See CLAUDE.md for the workflow" header in all 19 shipped
   `exploit/` source files to `CONTRIBUTING.md` (CLAUDE.md is gitignored, so the
