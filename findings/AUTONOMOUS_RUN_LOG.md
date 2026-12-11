@@ -133,15 +133,34 @@ read it and 137 docs cite it, so deleting it would break CI.
   address after the interface name. Already public upstream; the audit doc does
   not quote it.
 
+- Later in run 5 (`138b7df`, `5ed1e88`):
+  - `JAILBREAK_CHAIN_14_10.md`: all nine probe counts it quotes (50g-50x
+    msfilter captures) match the committed files; pinned by
+    `tools/test_jailbreak_chain_numbers.py`.
+  - `STATE.md`: dated note on the 11-16 "WORKING NOW" headline, pointing to the
+    file's own later corrections (22/100 rate; libkernel base never valid) and
+    the README's [REPORTED] grade.
+  - `PS5-FW-14.10-Jailbreak-Status-Report.md` is an Oct 16 survey of public
+    scene sources, not a record of this repo's console results; nothing to
+    check against captures. Left unchanged.
+  - P3 key-set check: every unguarded `impl.X` read is defined for 13.60,
+    14.00 and 14.10; only `wk_load_rax_rdi_ret` is firmware-specific, and it is
+    guarded.
+  - Bug fixed in `boot.js`: the POC batch check queued calls one at a time, so
+    calls before a rejected one still ran after `POC_ERR`, and it accepted
+    address 0 (the missing load gadget on 13.60/14.10). Now the whole plan is
+    checked first. Node repro in `tools/test_poc_batch_validation.py`. This
+    also means PID 85 may have run part of its plan after its logged error;
+    the DISCOVERIES audit says so.
+  - A safety check stopped a later step of the exploit-code review. That
+    review is paused until John says whether to go on with it.
+
 ### Next candidates
 
-- P2 part 2: STATE.md headline claims, `JAILBREAK_CHAIN_14_10.md` and
-  `PS5-FW-14.10-Jailbreak-Status-Report.md`, same method (raw lines only, dated
-  tags, a pinned check). Start with the status report's top table.
-- P3: exploit/ key-set check (every unguarded `impl.X` read exists for each
-  calibrated firmware), then a read of arw.js / rop.js / call.js / payload.js.
-- P5: cross-check findings/kernel/*.md against kernel-14.22-function-names.tsv.
+- P5: cross-check findings/kernel/*.md against kernel-14.22-function-names.tsv
+  (doc consistency only).
 - P6 (maintainer): `AGENT_PROMPT.md` / `AI_HANDOFF_PROMPT.md` still send agents
   to the gitignored CLAUDE.md for dead ends and the probe template, and
   AI_HANDOFF names an old repo URL. Propose pointing to `findings/DEAD_ENDS.md`
   and `CONTRIBUTING.md#writing-probes`; do not rewrite.
+- Paused, needs John: further review of the exploit chain code (P3 remainder).
