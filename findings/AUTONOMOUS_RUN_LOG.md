@@ -790,3 +790,83 @@ future run finds no new upstream commit AND no fresh offline item do the two
 consecutive empty runs begin; a second empty run triggers the stop condition
 (log, push, PushNotification John that the queue is exhausted, disable trigger
 `trig_0122USPQjKHiBm1L1aRzvLuc`). Upstream sync stays cherry-pick/port-only.
+
+## 2026-12-11, run 19 (`02ab6f22`, `0f8831ad`, `463b7430`)
+
+Three commits: a kernel-recon port, the P5 name→address cross-check, and the
+close-out of the upstream `7e4d0786`/`e7f02fe5` reconciliation. Gate green on
+every commit (`verify_offline` py3 + py3.11 rc=0, 643→650 tests; `scrub_check
+--staged`, `readme_claims_audit`, `discoveries_audit`, `link_audit`,
+`kernel_symbol_crosscheck` all rc=0).
+
+- **Sync.** `git fetch origin` already-up-to-date; `git fetch upstream master`
+  moved `7e4d0786 → e7f02fe5` (1 new commit, the `kernel-recon/` near-source
+  reconstruction notes). No commits past `e7f02fe5`.
+- **`02ab6f22` — ported `kernel-recon/` (7 files)** from upstream `e7f02fe5` with
+  fork grading: `BUG_SURFACE.md` Lead 3 namedobj `[M] → [R]` on the three runtime
+  lines + summary row, citations retargeted to the fork's `DISCOVERIES.md`
+  L95/L96/L124, and a central grading/citation-reconciliation note after the
+  legend; `README.md` fork note recording the port and that the CSV independently
+  confirms the run-17 KASLR-RVA fix (`rootvnode 0x3E3B510` etc.) and the AF_ROUTE
+  grade-S position. The `symbols_named_14.22.csv` (8,319 named functions) is
+  offline-safe (12 "token"-substring hits are benign symbol names). Updated the
+  POC-11 banner: the 557/558 addresses are now corroborated by the ported CSV as
+  `[I]` decomp symbols; the `sys55x` C files and zone `0x82aca850` are still not
+  in the fork tree.
+- **`0f8831ad` — P5 name→address cross-check (backlog P5).** New
+  `tools/kernel_name_addr_crosscheck.py` is the complement to
+  `kernel_symbol_crosscheck.py` (which does address→name): wherever a doc asserts
+  `` `symbol` = / @ / (addr) `` it confirms the address is one
+  `kernel-recon/symbols_named_14.22.csv` gives for that symbol. **Result: 29
+  distinctive citations across `findings/kernel/*.md` + `kernel-recon/*.md` all
+  agree; 0 mismatches** — a clean negative result, the symbol citations are
+  internally consistent. The 19 "disagreements" from the exploratory pass were all
+  comma-list adjacency artifacts; the one survivor (`assembly_followup_1422:14`
+  "calls `id_wlock` at `0x..5bb492`") is a call-site instruction address, not an
+  entry assertion (`id_wlock` entry is `0x..5a2e90`), so "at" is excluded by
+  design. Added `tools/test_kernel_name_addr_crosscheck.py` (pins the AF_ROUTE +
+  `ipmi_*_kid` citations, a ≥25 coverage floor, report sync), registered in both
+  gate files (sorted), and the report
+  `findings/KERNEL_NAME_ADDR_CROSSCHECK_2026-12-11.md`.
+- **`463b7430` — closed the upstream reconciliation** the run-18 log left open.
+  Reviewed the fork against `upstream/master` file by file; the run-18 next-step
+  over-estimated what remained. Corrected findings:
+  - **`DISCOVERIES.md` is NOT a mixed 3-way merge** — the fork strictly subsumes
+    upstream: 177/177 facts present and fork-graded; upstream's one unique row is
+    the `__stack_chk_guard` RVA the fork already corrected
+    (`0x39AC310 → 0x394C310`, base `0x80210000`). Nothing to port; a merge would
+    revert the fork correction and break `discoveries_audit`.
+  - **Three bench scripts → reference-only** (`FORK_NOTES.md` item 6):
+    `afroute_diff.js` / `kills_census.js` / `verify_1400_five.js` all hardcode the
+    author's `C:/Users/renat/...` path; two call `gh api` against the renamed
+    `ZigZagBoi1/PS5-14.10-Research` repo (network, not offline-portable);
+    `verify_1400_five.js` would re-assert the five-boot `37/37` the fork grades
+    reporter-asserted (item 5). The fork already holds their conclusions in prose.
+  - **`CONTRIBUTORS.md` — ported 3 attribution additions** for work the fork
+    carries (Rajkamal #357 verdict + STATE/TODO refresh; Guilherme Athayde
+    collision-capture path fix; hex0x42424242 p900 sys622 probe).
+  - **`TODO.md` — tightened** the fork's own "real syscalls … proven on 14.00"
+    header to the README's PROVEN/REPORTED split (only `getpid`-from-chain has a
+    committed log; `README_CLAIMS_AUDIT` claim C refutes the broader suite), dated.
+  - Everything else is fork-ahead and left as-is: all `+N/-0` docs; the ephemeral
+    `details/STATE.md` / `findings/state/STATE.md` upstream workflow state; the
+    fork-ahead corrections in `2026-10-25/README.md` (probe renames),
+    `GOLD_VECTORS` (results→details path), `insane_ideas_BANK` (same RVA
+    correction); `test_p900_sys622_logic.js` (fork added a self-contained
+    `readFirst()` fallback); and `exploit/*.js` (fork strictly ahead, run-18 recon
+    re-confirmed).
+
+**Exact next step for run 20.** Upstream sync and P5 are DONE; the fork is fully
+reconciled with `e7f02fe5`. Do the normal sync first (`git fetch upstream master`;
+if it moved past `e7f02fe5`, evaluate/port the new commits with fork grading).
+Then the primary open project is **P3b — finish the `exploit/` code review**
+(`kernel.js` ~3680 lines + `arw.js`). START by reading
+`findings/EXPLOIT_CODE_REVIEW_2026-12-11.md` to see how far the existing review
+got and which files/sections remain; continue from there. Rules (John's decision):
+read `exploit/`, fix only *clear* bugs and ONLY with a Node repro + a regression
+test (node-guarded `skipUnless`), minimal diff, offline; never change exploit
+behaviour for a valid chain; document (don't fix) anything whose correctness needs
+a console run. Secondary: P7 hygiene (stale dated headers; `link_audit` already
+green). **Stop-condition counter: still 0** — run 19 did substantial worthwhile
+work (kernel-recon port + new P5 tooling + full reconciliation close). The queue
+is NOT exhausted (P3b remains). Upstream sync stays cherry-pick/port-only.
