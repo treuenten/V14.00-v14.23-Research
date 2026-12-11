@@ -221,3 +221,34 @@ read it and 137 docs cite it, so deleting it would break CI.
   AI_HANDOFF names an old repo URL. Propose pointing to `findings/DEAD_ENDS.md`
   and `CONTRIBUTING.md#writing-probes`; do not rewrite.
 - P7: repo-hygiene link/stale-header sweep of findings/ docs.
+
+## 2026-12-11, run 9 (`c0489dc`)
+
+- **Fourth bug fixed — `exploit/native/kernel.js` IPV6_RTHDR optlen** (`c0489dc`):
+  two `setsockopt(IPV6_RTHDR)` sites passed an `optlen` 8 bytes larger than their
+  `ip6r_len` header byte encodes. The decompiled `ip6_setpktopt` (case `0x33`)
+  rejects any `optlen != ip6r_len*8 + 8` with `EINVAL` before installing the
+  option, so both calls were dead on firmware that enforces this check:
+  - `kernel_aio_race` spray (line ~1819): `ip6r_len=14` needs `0x78`, passed
+    `0x80`. Lowered malloc/loop/len `0x80`→`0x78`; `0x78` still lands in the
+    128-byte malloc class, so the spray grooming is unchanged.
+  - `kernel_setup_ipv6_kread` setup (line ~2044): `ip6r_len=30` needs `0xF8`,
+    passed `0x100`. Lowered to `0xF8`; `0xF8`/`0x100` share the 256-byte malloc
+    class, so the pktopts alias target is unchanged.
+  - The segment-count bytes (`ip6r_len/2`) already matched at both sites; the
+    kwrite path already used the correct `0xF8`. Only the two `optlen` args and
+    their stale comments were wrong.
+- New `tools/test_ipv6_rthdr_optlen.py`: static test pairing each `IPV6_RTHDR`
+  `setsockopt` with its nearest preceding `write8(buf+1, ip6r_len)` and asserting
+  `optlen == ip6r_len*8 + 8`, `ip6r_len` even and nonzero; also asserts the
+  decomp still states the rule and that the three in-tree pairs
+  `(0x78,14)`/`(0xF8,30)`/`(0x58,10)` are present. The old `0x80`/`0x100` values
+  fail it. Registered in `verify_offline.py` + `test_offline_verification.py`.
+- Verified against decomp (`details/kernel-decomp/decomp/ip6_setpktopt.c`) and a
+  throwaway Node model of the validation; offline only, no console run.
+
+### Still open
+
+- P3b: finish the `kernel.js` read (IPMI/AIO/EVF/KASLR paths, pipe primitives)
+  and `arw.js` calibration/ABI; clear static bugs only.
+- P6/P7 as in run 8.
