@@ -540,10 +540,26 @@ the scratchpad) and acted on what it found.
 
 **Exact next step for the next run:** P5's documentation-consistency pass is
 substantively done (name<->address axis exhausted; the one real finding landed).
-Remaining low-noise P5 candidates, only if cheap: (1) the already-pinned
+Remaining low-noise P5 candidates, only if cheap: the already-pinned
 `func_0xffffffff80991c10` DISAGREEMENT (fetch-from-user vs `fd_get_file_wrapper`)
-is console/IDA-dependent - leave documented; (2) nothing else surfaced. Move to
-**P7 repo hygiene** next: `link_audit --check` is clean (0 broken), so scan for
-stale dated headers / superseded status text beyond the known false positives,
-and regrade only with committed evidence + a dated note. Upstream sync stays
-cherry-pick-only (never merge the unrelated history).
+is console/IDA-dependent - leave documented; nothing else surfaced.
+
+**P7 hygiene also scanned (read-only) this run and found thin:** `link_audit
+--check` is clean (0 broken); README and `PROGRESS_AUDIT.md` agree at 90/100 with
+no score drift; the other `NN/100` strings are per-finding confidence values or a
+reclaim rate (README:49 `22/100`, already reconciled with STATE.md), not status
+scores; dated headers are either current (`TODO.md`, `STATUS.md` 2026-12-11) or
+intentionally historical point-in-time snapshots (`STATE.md` "as of 2026-11-16"),
+which must not be rewritten. So no P7 edit was warranted.
+
+**Backlog status:** P3b (exploit static-audit), P5, P6 and the P7 hygiene scan are
+now done; the offline queue is close to exhausted. The live worklist that
+remains is console/IDA-dependent (the D1-D9 findings in
+`EXPLOIT_CODE_REVIEW_2026-12-11.md`, the `func_0xffffffff80991c10` disagreement,
+the dce_close ELF confirmation) and must NOT be actioned offline. Next run: look
+once for any genuinely new offline item (new upstream commits to cherry-pick; a
+fresh claim/evidence mismatch); **if nothing worthwhile is found, that is the
+first of the two consecutive empty runs** - if the following run is also empty,
+apply the stop condition (log it, push, PushNotification John that the queue is
+exhausted, disable the trigger). Upstream sync stays cherry-pick-only (never
+merge the unrelated history).
