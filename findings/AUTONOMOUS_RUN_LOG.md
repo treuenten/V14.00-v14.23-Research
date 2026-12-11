@@ -460,3 +460,58 @@ commits past `ecdf0fa8` and cherry-pick only (never merge the unrelated history)
 (3) the documented console-dependent findings (D1-D9) are a ready worklist for a
 future console session — do NOT change exploit behaviour offline. Upstream sync
 remains cherry-pick-only.
+
+## 2026-12-11, run 15 (`1dc41cc8`, `dc2895a5`)
+
+Acted on the run-14 "exact next step" (items 1 and 2): closed the exploit
+static-audit's constant-coverage gap and synced the one new upstream commit.
+
+- `1dc41cc8` - cherry-picked upstream `a791028b` ("docs(POCs): tighten grading
+  and link POCs from README"), the only new commit past `ecdf0fa8`. It is two
+  genuine grading tightenings plus an em-dash -> hyphen normalization, all
+  mission-aligned (more conservative, not less): POC 01 title "cross-confirmed
+  14.00" -> "reported on 14.00"; POC 03 summary now separates the [M] local
+  pointer-walk from the [R] collaborator-bench RIP redirect. Ported
+  cherry-pick-only (never merged the unrelated history). Kept the fork's
+  provenance note in `POCs/README.md` (updated to record tracking `ecdf0fa8` +
+  `a791028b`) and adapted the README `POCs/` callout to the fork's structure
+  rather than importing upstream's badge/table. Verified both tightenings
+  against the evidence re-checked in run 14.
+- `dc2895a5` - `tools/test_abi_constants.py` (new): pins 20 named socket /
+  protocol / IPv6-option ABI constants used across the native + webkit modules
+  to canonical values, each corroborated live against `findings/ALL_PROBES.md`
+  (two single-pass scans), with a documented console-dependent allowlist
+  (`KNOWN_DIVERGENCES`) for the one real native divergence - `SO_RCVTIMEO=0x20`
+  (= `SO_BROADCAST`) vs committed `0x1006` in `kernel.js` / `krecon.js` (=
+  finding D7). IPv6 option numbers also cross-checked against the 14.22 decomp
+  cases (PKTINFO 46, NEXTHOP 48, RTHDR 51, TCLASS 61, 2292PKTOPTIONS 25).
+  Registered in both manifests (sorted). Also retitled the `EXPLOIT_CODE_REVIEW`
+  coverage gap to "(test-only)" and recorded which items stay unpinned for want
+  of committed ground truth (D6 `rt_msghdr` / cmsg field offsets;
+  `DMEM_SIZE` / `DMEM_QUERY` ioctls - name collides with the memory-size entries
+  in `ALL_PROBES`; `SO_USELOOPBACK` / `RTA_GENMASK` / `RTA_IFP` - absent from
+  `ALL_PROBES`).
+- Excluded from pinning (no committed canonical value / name collision): the
+  items above plus `MSG_LEN` / `MSG_SIZE` (local buffer sizes, not ABI).
+
+Gate on every commit: `verify_offline` (py3.13 + py3.11),
+`tests.test_offline_verification` 5/5, `readme_claims_audit` /
+`discoveries_audit` / `link_audit` / `kernel_symbol_crosscheck` /
+`scrub_check --staged` all green. HEAD ==
+`origin/claude/quirky-hamilton-si5hh5` == `dc2895a5`.
+
+**Exact next step for the next run (begin P5):** extend
+`tools/kernel_symbol_crosscheck.py` to a NAME<->ADDRESS consistency check.
+Scoping done this run: that tool already resolves address references
+(`func_0x<hex>`, `sub_<HEX>`) against `findings/kernel-14.22-function-names.tsv`
+(42 exact, 0 drift) and already hand-pins a few `name @ 0xaddr` claims in
+`UNRESOLVED_ADDRS`. `findings/kernel/*.md` is mostly raw disassembly, so a blind
+`<name> 0x<addr>` scan is almost all branch targets (`call` / `je` / `jmp`), not
+"name = addr" assertions - a naive scan would be nearly all false positives. The
+low-noise extension: scan for the tsv's OWN canonical names appearing next to an
+address and verify the address is the tsv's address for that name (reuses the
+tool's existing `by_name` map; flags only genuine name/address contradictions
+inside the tsv vocabulary). Measure the hit count first; if there are zero
+genuine mismatches, land it as a regression guard like the existing 0-drift
+address check, with tests registered in both manifests. Upstream sync stays
+cherry-pick-only.
