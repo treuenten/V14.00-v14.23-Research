@@ -353,3 +353,47 @@ Exact next step for the next run: do NOT re-attempt the upstream merge; check
 whether John has answered the upstream-relationship question (push sent
 2026-12-11). Continue offline branch work (see the exploit static-audit workflow
 in progress this run).
+
+## 2026-12-11, run 13b — cherry-picked the useful upstream changes (John's call)
+
+John answered the run-13 escalation: "cherry pick only the useful changes from
+upstream." Did NOT merge/rebase the unrelated upstream history; instead ported
+only the genuinely-new, non-regressing, non-claim-re-asserting pieces, each with
+upstream provenance in the commit and the facts re-verified here.
+
+- **Batch A (`4a2dd79a`)** tool fixes: `send_probe.py` keeps collision capture
+  paths relative when Python 3.12+ `mkdtemp` returns absolute (was leaking host
+  paths into saved metadata); its new `test_capture_collision_safety` assertions
+  + mkdtemp-absolute test; `progress.json` send_probe evidence-hash pin bumped to
+  the fixed file (now matches upstream's pin); `commit.js` over-72 note to stdout
+  not stderr. (upstream 81a61352, 03e64b7f)
+- **Batch B (`c8aec898`)** `probes/phase13_webkit/p900_sys622_reachability.js`
+  (read-only one-call sys622 probe, verbatim) + its offline dry-run
+  `tools/tests/test_p900_sys622_logic.js` (adapted to read this fork's
+  `exploit/native/arena.js` + `exploit/core.js`; 39/39 green under node) + a
+  `skipUnless(node)` Python wrapper `tools/test_p900_sys622_logic.py` registered
+  in both manifests. Bumped `progress.json` js_probe_files 97->98 and regenerated
+  `research_progress.svg` (render_progress invariants). Note: upstream's own
+  progress.json is stale at 97 vs its 98 js probes; this fork is consistent.
+- **Batch C (`6dc58427`)** imported `SESSION_2026-12-01.md` section 16.19 (the
+  one new upstream doc block) -- the author's offline EVFILT-15 assessment, which
+  reinforces this fork's skepticism. Verified kevent=363/debug_init=560/
+  thr_create=430 vs sysent and the REFUTED/ring-3 claims vs STATE.md +
+  THREADING_ALIVE; dated import note added.
+
+**Not ported (fork is ahead or identical):** every `|2` header line that points
+back at the gitignored CLAUDE.md (fork uses CONTRIBUTING.md); upstream's
+exploit/native/kernel.js (still carries the IPV6_RTHDR optlen bug the fork fixed
+in c0489dc) and the other exploit/*.js; README/DISCOVERIES/STATE/STATUS/TODO/
+CONTRIBUTING/tools-README (fork's dated downgrades + scrub docs). DISCOVERIES.md
+has the identical 201 claims on both sides; only the fork's grade tags differ.
+The 20 fork-only files are this fork's audit tooling + run log + review docs.
+
+**Upstream relationship (run 13 item) is resolved:** per John, selective port
+done, no wholesale merge; the fork keeps its own history. The unrelated upstream
+history is NOT merged and should not be (would regress the fork). Next upstream
+sync should again cherry-pick new useful commits, not merge.
+
+Exact next step for the next run: upstream sync = cherry-pick only (never merge
+the unrelated history). Then resume/act on the in-progress exploit static-audit
+workflow's verified findings (see below).
