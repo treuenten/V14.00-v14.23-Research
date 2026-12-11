@@ -11,13 +11,16 @@
 >   and **L124** (the 130 `create` + 130 `delete` chain). The sibling evf rows are **L107-L109**; the
 >   UMA-magazine reliability caveat is **L243**. (Upstream cited L72/L73/L101/L84-86/L220 - those are
 >   upstream-relative line numbers and do not match this fork's `DISCOVERIES.md`.)
-> - **The decomp layout (§2-§3, §5) is `[I]` and is NOT in this fork's committed corpus.** The
->   addresses `sys_namedobj_create @ 0xffffffff80ceee40` / `sys_namedobj_delete @ 0xffffffff80ceefc0`,
->   the files `sys557_namedobj_create.c` / `sys558_namedobj_delete.c`, and the malloc zone
->   `0xffffffff82aca850` are **not present in this fork's decompilation corpus** - this fork holds no
->   `sys55x` namedobj decomp files, and its own `../findings/state/HANDOFF_2026-12-05.md` records the
->   `sys557_namedobj_create.c` source as living on an external `M:\PS5\V14.22\...` path, never committed
->   here. Those values are reproduced from upstream as **`[I]` inferred**, unverified in this fork.
+> - **The decomp layout (§2-§3, §5) is `[I]` and mostly NOT in this fork's committed corpus.** The
+>   function addresses `sys_namedobj_create @ 0xffffffff80ceee40` / `sys_namedobj_delete @ 0xffffffff80ceefc0`
+>   are now corroborated by the ported `kernel-recon/symbols_named_14.22.csv` (as `[I]` decomp
+>   symbol-table entries, size 381 / 168; **updated 2026-12-11** when `kernel-recon/` was ported from
+>   upstream `e7f02fe5`). But the decomp C files `sys557_namedobj_create.c` / `sys558_namedobj_delete.c`
+>   and the malloc zone `0xffffffff82aca850` are **still not present in this fork's committed corpus** -
+>   this fork holds no `sys55x` namedobj decomp files, and its own
+>   `../findings/state/HANDOFF_2026-12-05.md` records the `sys557_namedobj_create.c` source as living on
+>   an external `M:\PS5\V14.22\...` path, never committed here. The §2-§5 layout (field offsets, the
+>   zone) is reproduced from upstream as **`[I]` inferred**, unverified in this fork.
 
 **Status: the alloc / free / reclaim cycle is REPORTED on retail 14.00 `[R]`** (live UDP telemetry,
 multiple fires, 2026-12-05; `../findings/state/DISCOVERIES.md` L95, L96, L124, and the

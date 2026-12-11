@@ -86,12 +86,14 @@ is carried with two dated corrections, written into a fork banner at the top of 
   **L107-L109**; UMA-reliability caveat **L243**). Upstream's inline citations (L72/L73/L101/L84-86/L220)
   are upstream-relative line numbers and do not match this fork's `DISCOVERIES.md`; the ported doc uses
   the correct fork lines.
-- **The 14.22 decomp layout is `[I]` and not in this fork's corpus.** The cited addresses
-  (`0xffffffff80ceee40` / `0xffffffff80ceefc0`), files (`sys557_namedobj_create.c` /
-  `sys558_namedobj_delete.c`) and malloc zone (`0xffffffff82aca850`) are not committed here - this fork
-  holds no `sys55x` namedobj decomp, and `findings/state/HANDOFF_2026-12-05.md:107` records the source
-  as living on an external `M:\PS5\V14.22\...` path. The §2-§5 layout is reproduced from upstream as
-  inferred, unverified in this fork.
+- **The 14.22 decomp layout is `[I]` and mostly not in this fork's corpus.** The cited function
+  addresses (`0xffffffff80ceee40` / `0xffffffff80ceefc0`) are now corroborated by the ported
+  `kernel-recon/symbols_named_14.22.csv` (`[I]` decomp symbols; **updated 2026-12-11** when
+  `kernel-recon/` was ported from upstream `e7f02fe5`). The decomp C files (`sys557_namedobj_create.c`
+  / `sys558_namedobj_delete.c`) and malloc zone (`0xffffffff82aca850`) are **still not committed here**
+  - this fork holds no `sys55x` namedobj decomp, and `findings/state/HANDOFF_2026-12-05.md:107` records
+  the source as living on an external `M:\PS5\V14.22\...` path. The §2-§5 field/zone layout is
+  reproduced from upstream as inferred, unverified in this fork.
 
 The bottom line is unchanged: namedobj is a reachable heap-grooming primitive, **not** kernel R/W, a
 UAF, or controlled corruption, and its arbitrary-free / type-confusion leads are `[I]` unproven.
