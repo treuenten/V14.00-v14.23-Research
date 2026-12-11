@@ -10,8 +10,9 @@ committed files on import.
 
 The documents already grade conservatively (every kernel stage is `[I]` static analysis, and
 all of them state plainly that no kernel read/write and no jailbreak has been shown). These
-notes do not change that bottom line; they correct three places where the imported framing is
-either more optimistic than, or understates, what this fork has committed.
+notes do not change that bottom line; they correct several places where the imported framing is
+either more optimistic than, or understates, what this fork has committed, and record (item 6) which
+upstream bench files are deliberately left referenced-only rather than ported.
 
 ## 1. The IPMI "H5" race is tested-BLOCKED on retail 14.00/14.10 - not merely "untested"
 
@@ -117,6 +118,47 @@ PR #365 (five 14.00 boots, 37/37 asserts)." This fork's committed verdict is nar
   direction is right - the over-read does fire read-only on 14.00, yielding a per-boot slide, not an
   absolute base and not kernel R/W - but the fork's confidence in the multi-boot count is lower than
   the ported wording implies. 14.10 is [M] on an external bench, not reproduced here.
+
+## 6. Three upstream bench scripts are deliberately referenced-only, not ported (2026-12-11, run 19)
+
+Upstream's `7e4d0786`-era bench commits added three Node analysis scripts that this fork discusses
+in prose but does **not** carry as committed files:
+
+- `tools/tests/afroute_diff.js` (upstream `20c53774`) - why a clean 200-byte reply vs a 456-byte
+  over-read; referenced in `findings/SESSION_2026-12-01.md`.
+- `tools/tests/kills_census.js` (upstream `c229fc15`) - recounts the 14.10 "kills" slots (207 -> ~23);
+  referenced in `findings/SESSION_2026-12-01.md` (§ on the "202" premise), whose conclusion the fork
+  already records.
+- `tools/tests/verify_1400_five.js` (upstream `9d988470`) - the "five 14.00 boots, 37/37" verifier;
+  already graded in item 5 above and in `findings/kernel/af_route_leak_status.md`.
+
+They are left referenced-only for concrete, non-discretionary reasons, not as a backlog gap:
+
+- **Not offline-portable.** All three hardcode the upstream author's machine path
+  (`const ROOT = 'C:/Users/renat/Projects/PS5-14.10-Research'`) and read inputs via
+  `git show upstream/master:<path>` from that clone.
+- **Two make live network calls.** `afroute_diff.js` and `verify_1400_five.js` call
+  `gh api repos/ZigZagBoi1/PS5-14.10-Research/issues/comments/<id>` to pull sanechkin79's posted
+  hex at run time - a network fetch against a differently-named upstream repo. A script that fetches
+  live GitHub data cannot enter this fork's offline-only verification suite
+  (`tools/verify_offline.py`), and its output is third-party reported bytes, not a local capture.
+- **`verify_1400_five.js` would re-assert the downgraded claim.** Its whole purpose is to mark the
+  five-boot `37/37` set as mechanically verified; the fork's committed verdict (item 5;
+  `findings/ISSUE_357_1400_RTM_GET_VERDICT_2026-12-11.md`) is that only boot A is byte-verified here
+  (grade S) and boots B-E are reporter-asserted (truncated, unrecomputable SHA-256s; host logs absent
+  from this tree). Carrying the script as if it validated all five would contradict that verdict.
+- **`kills_census.js`'s inputs are present but the script is not portable, and its finding is already
+  recorded.** The three joined files (`findings/SYSENT_PRESENCE_14_10.md`,
+  `findings/ARG1_CLASSES_BSD_14_10.md`, `findings/ARG1_CLASSES_14_10.md`) do exist in this fork, but
+  the script still reads them through the hardcoded clone path, and its "~a dozen unresolved slots,
+  not 202" conclusion (and the method caveat) is already written up in
+  `findings/SESSION_2026-12-01.md`. A clean offline Python re-implementation could be added later if
+  a pinned 14.10-sysent consistency check is wanted; it was not built this run because the conclusion
+  is already committed and nothing depends on a live recount.
+
+Net: nothing is lost by not committing these files - the fork holds their referenced conclusions and,
+for the AF_ROUTE lane, a stricter verdict. This item records the decision so a later sync does not
+re-open it or port a network/Windows-pathed script into the offline tree.
 
 ---
 

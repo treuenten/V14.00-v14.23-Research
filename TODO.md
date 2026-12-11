@@ -6,8 +6,11 @@
 > **Last updated:** 2026-12-11 (status refresh only; no task outcomes changed). The
 > Lua loader kernel attack surface is **exhausted** (zero kernel pointers across ~400
 > syscalls, Sony range 532-676, 32M ioctl calls). **WebKit FontFace UAF is the active
-> vector**: code execution and real syscalls from the ROP chain are proven on retail
-> 14.00, read-only kernel recon on 14.10 (`README.md`). The userland image base was
+> vector**: code execution (a ROP chain calling `getpid`) is proven on retail 14.00;
+> other native syscalls from the chain and the read-only 14.10 kernel recon are
+> reported, not backed by committed captures (`README.md`; tightened 2026-12-11 to
+> match the root README's PROVEN/REPORTED split — only `getpid`-from-chain has a
+> committed raw log). The userland image base was
 > settled offline on 2026-12-09 (hypothesis C, below). The rubric score is 90/100
 > (`findings/PROGRESS_AUDIT.md`, re-scored 2026-12-10). Kernel R/W is **not
 > demonstrated yet** on any retail firmware, and KASLR is not solved on retail 14.00.
