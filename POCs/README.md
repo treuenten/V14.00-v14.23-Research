@@ -1,16 +1,17 @@
 # Proof-of-concept index - PS5 14.00 / 14.10
 
-> **Fork note (2026-12-11):** This `POCs/` set was cherry-picked into this research fork
-> from upstream (commits `ecdf0fa8` + `a791028b`, the latter tightening grading — e.g. POC 01
-> "reported on 14.00" and POC 03 separating the `[M]`-local pointer-walk from the `[R]`
-> collaborator-bench RIP redirect). Before import, every in-repo evidence path cited by these
-> documents was checked to exist in this fork, and a sample of the load-bearing `[M]` numbers
-> (POC 04 `getpid=0x22a`/`socket=0x16`/`close=0x0`; POC 05 base `0xFFFFFFFF91800000`/last
-> `0xFFFFFFFF979FF000`; POC 03 `fontStateChanged` at vtable `+0x18` with the V65 `0x41414141`
-> result graded `[R]`) was confirmed against the committed captures they name. These documents
-> already grade conservatively — uncommitted or externally-attributed captures are `[R]`, not
-> `[M]`, even where `../findings/PROGRESS_AUDIT.md` credits the milestone — so they are kept
-> verbatim; no downgrade rewrite was needed. The content is the upstream author's.
+> **Fork note (2026-12-11):** This `POCs/` set was cherry-picked into this research fork from
+> upstream (commits `ecdf0fa8`, `a791028b`, and `5cede185`). `5cede185` added the kernel-bug
+> analyses (`07`-`10`), `CHAIN.md`, and the ranked full-chain candidates
+> (`00-FULL-CHAINS-RANKED.md`, `chain-01`..`chain-10`), plus this index's kernel/chain sections.
+> Before import every in-repo evidence path these documents cite was checked to exist in this
+> fork, and the load-bearing graded claims were re-verified against the committed captures and
+> decompilation they name. The upstream text is kept verbatim; where this fork's committed
+> on-console evidence is more specific than the imported framing - the IPMI "H5" race is
+> tested-**blocked** on retail 14.00/14.10, the Worker-stack hijack is `[REPORTED]` (its one
+> committed run failed), and local 14.00 code-execution is `[PROVEN]` and distinct from the
+> external `VERDICT 88` run - see [`FORK_NOTES.md`](FORK_NOTES.md). The content is the upstream
+> author's.
 
 Open, reproducible security research. Each document below records a **demonstrated stage** of the
 WebKit → kernel chain: what it does, how it was produced, the exact evidence behind it, and - just
@@ -41,13 +42,36 @@ progress audit credits the milestone. Each POC cites in-repo evidence files by e
 | [05](05-kaslr-base-oracle.md) | Per-boot KASLR base oracle | Kernel image base + slide each boot via the page-fault-code oracle (presence, **not** a read). |
 | [06](06-webkit-codeexec-14.00.md) | WebKit code-exec path on 14.00 | The 14.00 userland code-execution path (galberik-derived) and the confirmed 14.00 offsets. |
 
+Stages 01-06 above are demonstrated userland/browser work. The documents below are **static analysis
+of a decompiled 14.22 kernel dump - never run on a console** - and are graded `[I]` throughout. They
+are included because mapping the kernel attack surface is real work; they are **not** demonstrations.
+
+## Kernel-bug analysis (static, [I], never run on a console)
+
+| # | Bug / mechanism | What it is |
+|---|---|---|
+| [07](07-ipmi-h5-double-free.md) | IPMI H5 double-free | disconnect-vs-connect race frees a `ConnectRequest` while a thread holds a stale pointer (syscall 622). The project's primary kernel-bug candidate; reachability untested, second free not established, dominant modeled outcome is a panic. |
+| [08](08-aio-p9-2-submit-cmd-race.md) | AIO P9-2 error-path race | `aio_submit_cmd(669)` post-copyout teardown. Downgraded in-repo (2026-12-10) to static-only / unverified; the conservative reading is same-object cleanup, not a UAF. |
+| [09](09-sysctl-oid-krw-delivery.md) | sysctl OID kind-flip | A kernel R/W **delivery** mechanism that needs a corruption primitive it does not have. |
+| [10](10-jailbreak-endgame-ucred.md) | Jailbreak endgame | The ucred/rootvnode patch roadmap that begins "we have kernel read/write" - a capability the project has not achieved. |
+
+## Full-chain candidates, ranked by honest odds
+
+The ranked index [00-FULL-CHAINS-RANKED.md](00-FULL-CHAINS-RANKED.md) composes the primitives above into
+ten candidate end-to-end chains (code-exec to jailbreak) and estimates, conservatively, the odds each
+would actually reach a jailbreak. **None is a working jailbreak.** The best candidate is about 6 percent,
+and that figure is conditional on an untested gate. [CHAIN.md](CHAIN.md) draws the single
+demonstrated-vs-analysis dividing line across the whole chain. Read these as a ranked research agenda,
+not a menu of working exploits.
+
 ## Chain status (honest)
 
-Stages 01–05 are demonstrated browser/userland primitives and attack-surface measurements. They do
-**not** yet compose into controlled kernel memory corruption. Kernel read/write is in active
-development; the chain is assembled in code but has **no on-device end-to-end run**, and every
+Stages 01-06 are demonstrated browser/userland primitives and attack-surface measurements. They do
+**not** yet compose into controlled kernel memory corruption. The kernel-bug docs (07-10) and the
+full-chain candidates are **static analysis only**: nothing from the corruption stage onward has run
+on a console. The chain is assembled in code but has **no on-device end-to-end run**, and every
 on-device kernel-R/W check in the rubric is 0. What is missing is a kernel *read* at a known
-address - not the base, which the stage-05 oracle already measures per boot. See
+address - not the base, which the stage-05 oracle already measures per boot (on 14.10). See
 `../findings/PROGRESS_AUDIT.md` for the full weighted rubric.
 
 ## Independent confirmations and refutations

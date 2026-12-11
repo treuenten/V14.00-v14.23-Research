@@ -1,0 +1,80 @@
+# Fork notes on the ported kernel-analysis and full-chain docs (2026-12-11)
+
+`POCs/07`-`POCs/10`, `CHAIN.md`, `00-FULL-CHAINS-RANKED.md`, and `chain-01`..`chain-10`
+were cherry-picked into this research fork from upstream commit `5cede185`
+("docs(POCs): add kernel-bug analyses, full-chain candidates, ranked index"). The upstream
+text is kept **verbatim** - this fork does not rewrite the authors' analysis. This file
+records, with a dated note, where this fork's committed on-console evidence supersedes or
+sharpens a framing in those documents. Every citation below was re-verified against the
+committed files on import.
+
+The documents already grade conservatively (every kernel stage is `[I]` static analysis, and
+all of them state plainly that no kernel read/write and no jailbreak has been shown). These
+notes do not change that bottom line; they correct three places where the imported framing is
+either more optimistic than, or understates, what this fork has committed.
+
+## 1. The IPMI "H5" race is tested-BLOCKED on retail 14.00/14.10 - not merely "untested"
+
+Several ported documents (POC 07; `CHAIN.md` stage 7; `00-FULL-CHAINS-RANKED.md`; chains
+05/07/08/09/10) describe the IPMI H5 trigger's reachability as *untested* ("the syscall may be
+filtered pre-dispatch"; "conditional on an untested gate ... whether the IPMI syscall is even
+reachable from the sandbox"). This fork's committed 2026-12-05 live-console testing is more
+specific, and less optimistic:
+
+- Syscall 622 **is** reachable from the sandbox. On retail 14.00, IPMI create (622/cmd 2)
+  returns 0 and the kernel assigns client IDs; connect (0x400), disconnect (0x520) and destroy
+  (cmd 3) all return defined values with no crash. The dispatcher is reached; the syscall is
+  not filtered. (`findings/state/STATUS.md`, "SESSION 2026-12-05 ... CONFIRMED ON PS5 14.00"
+  and the reachability matrix rows "IPMI create/destroy" / "IPMI connect";
+  `findings/state/DISCOVERIES.md`, row "[REPORTED 2026-12-11] IPMI connect(0x400) does NOT
+  block".)
+- But the **race itself is blocked**: connect (0x400) does not enter `conn_wait` because the
+  connection-block state bit 24 is unset; bit 24 is set only when an IPMI *server* connects to
+  the client; server creation (cmd 0) is auth-gated (returns `0x4E` from a ucred check), so no
+  server can be created from the WebKit sandbox. `conn_alloc_request` allocates the
+  `ConnectRequest` but the handler returns immediately without sleeping - so the "wide race
+  window = Thread A's entire sleep" that the H5 plan depends on never opens on 14.00.
+  (`findings/state/STATUS.md`, "IPMI H5 RACE: BLOCKED".)
+- More broadly, the 14.00/14.10 WebKit process is **single-threaded (threadless)** and
+  `thr_new(455)` returns -1 in that context, so **all** race-based kernel exploits (IPMI H5,
+  AIO 662, worker-hijack) are inapplicable there: there is no second thread to run the race.
+  (`findings/state/DISCOVERIES.md`, row "ALL race-based kernel exploits (IPMI H5, AIO 662,
+  worker-hijack) ... WebKit process is THREADLESS"; `findings/state/STATUS.md`, "All race
+  exploits: dead (threadless WebKit process).")
+
+Where a ported chain says "`thr_new` works on 14.00 bench", that traces to an earlier
+bench/CLAUDE.md note (`findings/kernel/af_route_leak_status.md`); the later committed live-test
+position above supersedes it. (`thr_create(430)` does work and runs a child ROP chain per
+STATUS.md, but that is not the threaded race the H5 plan needs.) Separately, the 2026-12-05
+IPMI payload used a wrong syscall-622 ABI (the result-pointer and command-block arguments were
+swapped), so even H5 *reachability as written* was not established by that run
+(`findings/state/DISCOVERIES.md`, the 14.22 `ipmimgr_call` ABI row). Net: treat the H5 trigger
+as **tested and blocked on retail 14.00/14.10**, not as an open "untested" gate.
+
+## 2. Worker-thread hijack is [REPORTED], and its only committed run failed
+
+`chain-01` and `chain-03` use a pre-sandbox Worker-stack hijack for concurrency and describe
+it as "bench-proven". This fork grades it **[REPORTED]**: the only committed raw Worker run
+failed (`KRW_WORKER no_libkernel_base`), and the notes record no ROP chain executing through a
+Worker. (`README.md`, root, "[REPORTED] Worker-thread hijack for concurrency on 14.00".) Read
+"bench-proven" as *reported in bench notes*, not a committed on-device success - and see item
+1: the WebKit process is threadless, so this path is itself a race that does not start on
+14.00/14.10.
+
+## 3. Local 14.00 code-execution IS [PROVEN] (committed) - distinct from the external VERDICT 88
+
+`CHAIN.md` and `00-FULL-CHAINS-RANKED.md` summarise the 14.00 end-to-end code-exec as
+"externally reported". That is accurate for the external galberik `VERDICT 88`
+returning-native-chain run (attributed to an external tester; see `POCs/06`). Separately, this
+fork has a committed, **[PROVEN]** local 14.00 result: a ROP chain calling `getpid` with six
+PID verdicts on 2026-12-07, with a committed raw log. (`README.md`, root, "[PROVEN] WebKit code
+execution on retail 14.00"; `details/console-logs/beacons_20261207_192754.log`.) Do not read
+"externally reported" as "no local 14.00 code-exec is proven".
+
+---
+
+Bottom line (shared with the ported documents): **no kernel read, no kernel write, no
+controlled kernel corruption, and no jailbreak has been demonstrated on any firmware**
+(`findings/PROGRESS_AUDIT.md`: every on-device kernel read/write verification check is 0).
+These notes only record where this fork's committed evidence is more specific than the
+imported framing.
