@@ -96,6 +96,26 @@ is carried with two dated corrections, written into a fork banner at the top of 
 The bottom line is unchanged: namedobj is a reachable heap-grooming primitive, **not** kernel R/W, a
 UAF, or controlled corruption, and its arbitrary-free / type-confusion leads are `[I]` unproven.
 
+## 5. AF_ROUTE 14.00 firing is grade S (boot A byte-verified); "five boots / 37-of-37" is reporter-asserted (2026-12-11)
+
+The ported chains, `00-FULL-CHAINS-RANKED.md`, and `CHAIN.md` carry upstream's framing that the
+AF_ROUTE `RTA_AUTHOR` read-only over-read "fires on 14.00 ([R], five cold boots), re-verified in
+PR #365 (five 14.00 boots, 37/37 asserts)." This fork's committed verdict is narrower, and it governs:
+
+- The 14.00 `0x1f0/0x41` firing is **raw-byte-backed for one boot only (grade S)** - sanechkin79's
+  boot-A request + reply bytes are published on issue #357 and were byte-verified offline here
+  (`findings/ISSUE_357_1400_RTM_GET_VERDICT_2026-12-11.md`; `findings/state/DISCOVERIES.md` L60).
+- **Boots B-E, the "five cold boots" claim, the absolute slides, and the 14.00 firmware attribution
+  are reporter-asserted, not shown here**: B-E are a summary table with no reply hex, their SHA-256s
+  are truncated and cannot be recomputed, and the host logs behind them are not in this tree. The
+  `37/37` figure comes from `tools/tests/verify_1400_five.js` running against bytes this fork does
+  not hold for B-E.
+- So read the chains' "[R] five cold boots / PR #365 37/37 re-verified" as **boot A byte-backed (S)
+  plus a reporter-asserted five-boot claim**, not as five independently reproduced boots. The
+  direction is right - the over-read does fire read-only on 14.00, yielding a per-boot slide, not an
+  absolute base and not kernel R/W - but the fork's confidence in the multi-boot count is lower than
+  the ported wording implies. 14.10 is [M] on an external bench, not reproduced here.
+
 ---
 
 Bottom line (shared with the ported documents): **no kernel read, no kernel write, no

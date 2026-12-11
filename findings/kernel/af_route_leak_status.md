@@ -96,11 +96,15 @@ leak site is known - the plumbing is done and proven.
 
 > **[fork note 2026-12-11]** Ported upstream's firing-status correction (upstream
 > `56298118`; evidence in `findings/SESSION_2026-12-01.md` §16.20 and upstream
-> `tools/tests/verify_1400_five.js`, 37/37 byte checks on sanechkin79's five
-> SHA-256-verified 14.00 reply bytes, issue #357). **Fork grading, honest:** the
-> AF_ROUTE RTA_AUTHOR over-read firing on 14.00 is **[R]** (a third party's posted
-> bytes, re-verified offline — *not* a fork console measurement, as §16.20 itself
-> states), and 14.10 is **[M]** on upstream's bench, not reproduced here. It is a
+> `tools/tests/verify_1400_five.js`, issue #357). **Fork grading, honest (narrowed per
+> `findings/ISSUE_357_1400_RTM_GET_VERDICT_2026-12-11.md`):** the AF_ROUTE RTA_AUTHOR
+> over-read firing on 14.00 is **grade S for boot A** (sanechkin79's boot-A request +
+> reply bytes published on #357 and byte-verified offline here) and **[R] for the rest** —
+> boots B–E, the "five cold boots" count, and the absolute slides are reporter-asserted,
+> not shown in this tree (B–E have no reply hex and only truncated, unrecomputable
+> SHA-256s; the `37/37` check runs against bytes the fork does not hold for B–E). This is
+> *not* a fork console measurement, as §16.20 itself states; and 14.10 is **[M]** on
+> upstream's bench, not reproduced here. It is a
 > read-only per-boot *slide* leak with cross-check sites, **not** an absolute base
 > (per-firmware RVAs are still needed) and **not** kernel R/W, and it is distinct
 > from CVE-2026-3038 (the PF_ROUTE overflow).
@@ -115,10 +119,11 @@ leak site is known - the plumbing is done and proven.
 >    recipe is a behaviour-changing reconstruction (request layout + reply decode
 >    offset + per-firmware RVAs) that needs console validation; tracked as D14 in
 >    `findings/EXPLOIT_CODE_REVIEW_2026-12-11.md`, documented not fixed.
-> 2. `README.md`'s honest-status line calls the AF_ROUTE leak "patched in Sony
+> 2. `README.md`'s honest-status line called the AF_ROUTE leak "patched in Sony
 >    build r229834" — that patch is CVE-2026-3038 (PF_ROUTE overflow), a *different*
 >    bug; the RTA_AUTHOR slide over-read is reported to still fire. The README's
 >    headline "KASLR is not yet solved on retail 14.00" still holds (a per-boot
->    slide is not an absolute base), but the parenthetical conflates two bugs and
->    should be revisited by the maintainer. Flagged here; not rewritten (the
->    firing evidence is third-party [R], not a fork measurement).
+>    slide is not an absolute base). **Corrected in the fork's `README.md` on
+>    2026-12-11** (dated inline note): the parenthetical now attributes r229834 to
+>    CVE-2026-3038 and states the slide-leak + grade-S position, pointing here and to
+>    `findings/ISSUE_357_1400_RTM_GET_VERDICT_2026-12-11.md`.
