@@ -152,8 +152,26 @@ read it and 137 docs cite it, so deleting it would break CI.
     checked first. Node repro in `tools/test_poc_batch_validation.py`. This
     also means PID 85 may have run part of its plan after its logged error;
     the DISCOVERIES audit says so.
-  - A safety check stopped a later step of the exploit-code review. That
-    review is paused until John says whether to go on with it.
+  - A safety check stopped a later step of the exploit-code review mid-run.
+
+## 2026-12-11, run 6 (`83a4381`)
+
+- **Exploit-code review resumed** (John: "keep going with the code"). Full
+  read of the WebKit→native chain's critical small files; write-up in
+  `findings/EXPLOIT_CODE_REVIEW_2026-12-11.md`.
+- **Second bug fixed — `exploit/native/rop.js`** (`83a4381`): the
+  `ROP_TOO_LONG` guard was only in `mount_pivot`, which runs after the chain is
+  emitted. A 320-call Node repro wrote 640 words at/past `RESULT_OFF` before the
+  guard fired. Moved the guard into `emit` (both `build_call_sequence` and
+  `build_call_chain`); valid chains unchanged. Test:
+  `tools/test_rop_chain_bounds.py`.
+- Checked consistent, no change: stage layout (chain/results/heap regions and
+  the `stage_offset` guard), all `impl.X` keys defined per firmware, IPv6
+  pktopts offsets vs DISCOVERIES, `write64`/`read64` number handling, the
+  `read_memory` primitive.
+- Not done: line-by-line read of `kernel.js` (~3680 lines, mostly [REPORTED]
+  kernel R/W whose offsets/ABIs need a console run to confirm). No clear static
+  bug seen in the spots sampled.
 
 ### Next candidates
 
