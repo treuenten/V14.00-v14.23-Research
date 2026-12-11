@@ -268,3 +268,24 @@ read it and 137 docs cite it, so deleting it would break CI.
 - This closes the P3b primitive-layer read (`kernel.js` + `arw.js`). The
   remaining exploit-review surface (`boot.js`/`payload.js`/`rop.js`/`core.js`
   already done in runs 5–7) has no outstanding clear static bug.
+
+## 2026-12-11, run 11 (`9aa8ce8`)
+
+- **P7 repo-hygiene — broken-link sweep.** New `tools/link_audit.py` resolves
+  every path-like intra-repo Markdown link (1105 across 730 `.md` files) against
+  the working tree. It found exactly one dead target: `tools/pup14/README.md`
+  linked the private, uncommitted `PS5_1410_RESEARCH_LAN_SDK.elf` as a
+  repo-relative path. Unlinked it to a plain code-span path (matching the
+  artifact list below it) and noted it is not committed.
+- The audit skips fenced/inline code and rejects targets with code punctuation,
+  so C++/JS snippets in prose (`vector<Client&>`, `arr[42,fl]`, …) are not
+  mistaken for links — zero false positives on the tree. `tools/test_link_audit.py`
+  pins the tree to zero broken links and proves detection on a synthetic tree;
+  registered in `verify_offline.py` + `test_offline_verification.py` (now 615
+  offline tests, green on 3.13 + 3.11).
+
+### Still open
+
+- P6 (maintainer): `AGENT_PROMPT.md` / `AI_HANDOFF_PROMPT.md` point agents to the
+  gitignored `CLAUDE.md` and (AI_HANDOFF) an old repo URL. Propose repointing to
+  `findings/DEAD_ENDS.md` and `CONTRIBUTING.md`; minimal edit, do not rewrite.
