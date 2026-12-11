@@ -67,6 +67,7 @@ KNOWN_DIVERGENCES = {
 }
 
 MODULES = [
+    "exploit/core.js",  # definition site of AF_INET/AF_INET6/SOCK_STREAM/SOL_SOCKET
     "exploit/native/kernel.js",
     "exploit/native/krecon.js",
     "exploit/native/kprobe.js",
