@@ -75,18 +75,42 @@ backlog projects, not one-off fixes.
   and all 500 JS/HTML inline scripts pass `node --check`. No failures.
 - Offline suite: 557 tests OK; scrub clean.
 
-### For John — decision needed
+### For John — decision needed (resolved in run 4)
 
-The repo's headline [PROVEN] section overstates several results versus the
-committed raw evidence (above). I did the conservative thing: documented it,
-made it mechanically checkable, and left the grades for you. Your call whether
-to (a) downgrade the grades in the public README, (b) commit the missing raw
-captures if they exist off-tree, or (c) raise it upstream (much of this predates
-your fork). `tools/readme_claims_audit.py` gives the per-claim detail.
+John's answers (2026-12-11): (1) downgrade the grades in the fork and validate
+what can be validated here; (2) leave `findings/dumps_13.60/` alone. It is not
+a leftover: 24 tools/tests (including the tier 1-3 audits in the offline suite)
+read it and 137 docs cite it, so deleting it would break CI.
+
+## 2026-12-11, run 4 (`fa79b92`)
+
+- **README grades revised** per John. [PROVEN] kept only with committed raw
+  beacons: 14.00 code exec (getpid via ROP), the 14.10 FontFace 192 B reclaim
+  (rate stated honestly: 4/12 and 18/18 in one warm session), the style-oracle
+  pointer read (readable regions only), and `/dev/hid` + `/dev/usbctl` opening
+  from WebKit (8/8 each). Moved to [REPORTED], each with a one-line reason: the
+  planted-vtable return and its counts, syscalls beyond getpid, KRECON via the
+  pivot, the Worker hijack, the ~4 KB reclaim, and the USB gadget.
+- Validated by hand everything the agents had reported for claims A, B and D,
+  plus the new numbers in the README wording (18/18 warm, 8/8 opens, PID 85's
+  `POC_ERR POC_CALL`).
+- New supporting check O: 320 live pivot gates reproduce the shipped 14.00
+  offsets exactly, 0 mismatches. Strongest independent evidence in the repo
+  that the 14.00 chain ran as shipped.
+- Dated corrections in STATUS.md (plans A/B), KRECON-14.10-RESULTS.md, and
+  DISCOVERIES.md. DISCOVERIES.md tells readers its rows are proven and must not
+  be re-investigated, yet 22 rows rest on "live UDP" data with no committed
+  capture. Added a dated exception and tagged the three claim-C rows.
+- Left as-is: `TWITTER_POST.md` / `DISCORD_POST.md` are the upstream author's
+  own first-person launch posts (the tweet still says forged-vtable RIP control
+  is PROVEN). Not rewritten.
+- Caught and fixed a Python 3.12-only nested f-string before it reached CI
+  (CI runs 3.10/3.11); the suite now verified on 3.11 and compiled on 3.10.
 
 ### Next candidates
 
-- P2: extend the raw-capture audit to STATE.md / JAILBREAK_CHAIN_14_10.md /
+- P2: extend the raw-capture audit to the 22 "live UDP" rows of
+  DISCOVERIES.md (and its other rows), STATE.md, JAILBREAK_CHAIN_14_10.md and
   PS5-FW-14.10-Jailbreak-Status-Report.md headline sections.
 - P3: exploit/ offset+calibration cross-check tool and a read of arw.js/rop.js.
 - P5: cross-check findings/kernel/*.md against kernel-14.22-function-names.tsv.
