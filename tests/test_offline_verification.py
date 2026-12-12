@@ -93,6 +93,7 @@ class OfflineVerificationCliTests(unittest.TestCase):
             "tools.test_data_gather_walk",
             "tools.test_decode_fault_scan",
             "tools.test_deep_result_scanner",
+            "tools.test_deploy_payload",
             "tools.test_discoveries_audit",
             "tools.test_dns_tools",
             "tools.test_evidence_pins",
