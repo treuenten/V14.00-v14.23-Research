@@ -21,6 +21,7 @@ SAFE_TEST_MODULES = (
     "tests.test_audit_research",
     "tests.test_kernel_decomp_manifest",
     "tools.test_abi_constants",
+    "tools.test_afroute_firing_recipe_crosscheck",
     "tools.test_analyze_oracle_scan",
     "tools.test_analyze_result",
     "tools.test_audit_p693_walk",

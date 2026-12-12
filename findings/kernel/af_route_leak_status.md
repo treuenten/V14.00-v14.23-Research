@@ -127,3 +127,11 @@ leak site is known - the plumbing is done and proven.
 >    2026-12-11** (dated inline note): the parenthetical now attributes r229834 to
 >    CVE-2026-3038 and states the slide-leak + grade-S position, pointing here and to
 >    `findings/ISSUE_357_1400_RTM_GET_VERDICT_2026-12-11.md`.
+>
+> **[fork note 2026-12-12]** The firing recipe (request layout + over-read
+> geometry + slide arithmetic) is now pinned **offline** in
+> `findings/AFROUTE_FIRING_RECIPE_SPEC_2026-12-12.md` and gated by
+> `tools/afroute_firing_recipe_crosscheck.py` (+ test) — self-contained, no
+> network, replacing reliance on the out-of-scope `verify_1400_api.js` /
+> `echo_boundary.js` live fetches for the structural facts. Still documented not
+> fixed (D14); firing is console-dependent.
