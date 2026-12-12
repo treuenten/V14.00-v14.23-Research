@@ -1162,3 +1162,56 @@ priority — incl. now a clean Phase-D capture using `payload_phase_d_min.js` to
 a `0x1f0/0x41` capture to take AF_ROUTE 14.00 S→[M]. Else the remaining GATED offline item is the
 **IPMI-622 ABI** correction (same "pin offline, don't change live behaviour" shape). Counter still
 **0** (these were substantial owner-requested deliverables).
+
+---
+
+## Run 23 — 2026-12-12 (autonomous)
+
+Sync first: working tree clean, `origin` == local == `1f0f6e8a`, `upstream/master` == `e7f02fe5`
+— no new console captures or upstream commits, so the planned GATED offline item was the one taken
+up: the **syscall-622 (ipmimgr_call) IPMI ABI** correction (commit `b1a42aa3`).
+
+The 2026-12-05 gap audit says in prose that the probe's 622 argument layout is wrong but cited
+host-side decomp paths (`M:\…\sys622_ipmimgr_call.c`) not all committed under those names. Pinned
+the same conclusion against artifacts that **are** committed here, so it can't drift, and did
+**not** touch the live chain (document-don't-fix; the IPMI/H5 path is console-dependent — rule 3):
+
+- **`findings/kernel/IPMI_SYS622_ABI_SPEC_2026-12-12.md`** — the 6-arg dispatcher ABI from
+  `details/kernel_handlers/decompiled/sys_622_deep.c` (arg2 = 4-byte status **output** via copyout;
+  arg3 = command block; arg4 = length ≤ 0x40, gate `if (uVar9 < 0x41)`), and the `syscallCreateClient`
+  (`@ ffffffff808fdaf0`) command block from `decomp_ipmi/ipmicmd_808fdaf0.c` (+0x08 name ptr ≤0x19
+  via copyinstr; +0x10 config ptr 0x150 via copyin; **NULL ⇒ EINVAL before any client is
+  allocated** = the safe probe path). Corroborated by `sony_syscalls_review.md:140/176` and the
+  14.10 runtime capture `241a` (size 0x40 → `buf[0]=0x8002004E`; size 0x41 over the gate →
+  `0x800E0001` = the dispatcher's own `uVar8` default — a direct decomp↔capture match). Graded [M]
+  for the arg slots + block offsets; [I] for createClient's block arriving via arg3; **[open]** for
+  the correct create command NUMBER (jump table not emulated in the decomp) and live applicability.
+  Honestly reconciles the 13.60 note's "arg2 = input" label against the decomp+capture "arg2 =
+  output" reality.
+- **`tools/ipmi_sys622_abi_crosscheck.py` (`--check`)** — machine-checks all **16** evidence anchors
+  (dispatcher 6, handler 5, review 3, capture 2) and reports the live mismatch. Surfaced that the
+  bug is **systematic**: **all five** `create_client` sites in `exploit/native/kernel.js` (lines
+  180, 454, 1424, 1523, 1528) put the length `0x40` in the arg2 status-output slot and pass the
+  zeroed output buffer as the command block (the audit had quoted only the line-180 probe).
+- **`tools/test_ipmi_sys622_abi_crosscheck.py`** — pins the anchors, a mismatch tripwire (so a
+  silent, non-console-validated "fix" to kernel.js is flagged), and (Node-backed) the corrected
+  command-block byte layout. Registered in both gate lists.
+- Dated cross-reference added to `kernel_rw_gap_audit_2026-12-05.md`.
+- Fixed one self-inflicted snag: the spec initially quoted the Ghidra thunk token
+  `func_0x002591d0` verbatim, which `kernel_symbol_crosscheck` (rightly) flagged as an unresolved
+  address citation — resolved it to `copyout` in prose (the raw token stays only in the decomp file
+  the validator reads).
+
+Gate: `verify_offline` **699** OK on py3.10 (skipped=6) and py3.11 (skipped=8); meta OK both;
+new test **12/12** both (Node case included); scrub `--staged` clean; `ipmi_abi/link/readme-claims/
+discoveries/kernel-name-addr/rva(28/0/12/6)/afroute(26/26)` all rc=0. Pushed `b1a42aa3`.
+
+**For run 24:** normal sync; console captures (clean Phase-D via `payload_phase_d_min.js` for
+claim C; `0x1f0/0x41` for AF_ROUTE 14.00 S→[M]) take priority if John commits any. With AF_ROUTE,
+Phase-D payload, and now the IPMI-622 ABI all pinned offline, the named GATED offline backlog is
+**worked through** — the next offline item would need fresh scoping (candidates: read out the
+sys-622 jump-table bytes to resolve the create command NUMBER from `deep_622.bin`/`.rea.asm` if
+committed; or audit another decomp'd handler cited loosely in findings). If run 24's sync is again
+empty and no fresh offline item is worth real work, that is the **first** of the two consecutive
+empty runs toward the stop condition. Counter **0 → treat run 24 as the gate**: substantial work
+was done this run.
