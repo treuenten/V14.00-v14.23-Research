@@ -38,3 +38,17 @@ At the time of this audit, multiple local host processes were present, and the m
 ## Next validation gate
 
 Pause repeated reloads while the OOM condition persists. Correct and offline-check the syscall-622 ABI before asking for another hardware test; the current 10-call payload cannot validate H5. Preserve current source and logs, then use one fresh WebProcess session with one host instance and matching source snapshot to obtain actual return values and output bytes for a **non-racing, resource-safe** IPMI operation. Only if those calls are reachable should thread/concurrency and same-zone overlap be built and tested. Demonstrate controlled kernel read and controlled kernel write separately before treating the debug flag patch as executable. Do not infer R/W from a PID verdict, a notification, a known image base, or a static race diagram.
+
+> **Cross-reference (2026-12-12).** The syscall-622 ABI this section describes is
+> now pinned against artifacts committed in this fork — the dispatcher pseudocode
+> (`details/kernel_handlers/decompiled/sys_622_deep.c`), the `syscallCreateClient`
+> handler (`details/kernel-decomp/decomp_ipmi/ipmicmd_808fdaf0.c`), the 14.22
+> static review, and the 14.10 runtime capture `241a` — in
+> `findings/kernel/IPMI_SYS622_ABI_SPEC_2026-12-12.md`, with a machine check in
+> `tools/ipmi_sys622_abi_crosscheck.py` (`--check`) and a gated regression test
+> `tools/test_ipmi_sys622_abi_crosscheck.py`. The checker confirms the mismatch is
+> **systematic**: all five `create_client` sites in `exploit/native/kernel.js`
+> (lines 180, 454, 1424, 1523, 1528) put the length `0x40` in the arg2 status-
+> output slot and the zeroed output buffer where the command block belongs. The
+> live code is **left unchanged** — the correct create command number and any live
+> fix are console-gated (see the spec's open item).

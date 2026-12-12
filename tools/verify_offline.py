@@ -46,6 +46,7 @@ SAFE_TEST_MODULES = (
     "tools.test_galberik_crosscheck",
     "tools.test_handler_claim_audit",
     "tools.test_handler_ptrfree",
+    "tools.test_ipmi_sys622_abi_crosscheck",
     "tools.test_ipv6_rthdr_optlen",
     "tools.test_jailbreak_chain_numbers",
     "tools.test_jailbreak_dns",
