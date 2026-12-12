@@ -1,0 +1,26 @@
+[LOG] code snapshot: {"main.js": "b88ef63f0d6a6447", "core.js": "0244c83cd677ae5b", "impl.js": "49cf50ce2626dcd9", "arw.js": "b5c1a5cc47299014", "payload.js": "778e1007d0a22211", "boot.js": "dd82db456429e91b", "rop.js": "feb0c75ba285679b", "call.js": "b0c5b662930ad1fb", "arena.js": "174aa4dfb71a1374", "userland.js": "1e24f7f9688b6059", "kernel.js": "1097626a8d79a287", "offsets_14.00.js": "c32fe747cdd8004c", "calibration_14.00.js": "0b4802f9352308b8", "offsets_14.10.js": "51917cad6cc3e2f4", "calibration_14.10.js": "34e61853b9d47bcb"}
+>> Matched Request - manuals.playstation.net.
+[LOG] 192.168.1.102 GET /document/en/ps5/ 200
+[LOG] 192.168.1.102 GET /document/en/ps5/src/main.js?v=1797049785704 200
+[LOG] 192.168.1.102 GET /document/en/ps5/src/core.js?v=1797049785732 200
+[LOG][ERR] code 404, message File not found
+[LOG] 192.168.1.102 GET /document/en/ps5/src/firmware/offsets/14.23.js?v=1797049785732 404
+>> Matched Request - manuals.playstation.net.
+>> Matched Request - manuals.playstation.net.
+[LOG] 192.168.1.102 GET /document/en/ps5/ 200
+[LOG] 192.168.1.102 GET /document/en/ps5/src/main.js?v=1797050058631 200
+[LOG] 192.168.1.102 GET /document/en/ps5/src/core.js?v=1797050058662 200
+[LOG][ERR] code 404, message File not found
+[LOG] 192.168.1.102 GET /document/en/ps5/src/firmware/offsets/14.23.js?v=1797050058662 404
+>> Matched Request - manuals.playstation.net.
+[LOG] 192.168.1.102 GET /document/en/ps5/ 200
+[LOG] 192.168.1.102 GET /document/en/ps5/src/main.js?v=1797050060400 200
+[LOG] 192.168.1.102 GET /document/en/ps5/src/core.js?v=1797050060433 200
+[LOG][ERR] code 404, message File not found
+[LOG] 192.168.1.102 GET /document/en/ps5/src/firmware/offsets/14.23.js?v=1797050060433 404
+[LOG] 192.168.1.102 GET /document/en/ps5/ 200
+[LOG] 192.168.1.102 GET /document/en/ps5/src/main.js?v=1797050061234 200
+[LOG] 192.168.1.102 GET /document/en/ps5/src/core.js?v=1797050061268 200
+[LOG][ERR] code 404, message File not found
+[LOG] 192.168.1.102 GET /document/en/ps5/src/firmware/offsets/14.23.js?v=1797050061268 404
+

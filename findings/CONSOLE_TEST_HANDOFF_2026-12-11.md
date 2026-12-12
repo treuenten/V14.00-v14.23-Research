@@ -72,6 +72,16 @@ identical either way; only the orchestration scripts differ.
 a capture. `main.js:82,89` hard-stops with `Offsets do not match firmware` if the served
 offsets disagree with the UA — an expected guard, not a bug.
 
+> **Correction 2026-12-12 (observed on 14.23, see §4 "Phase A outcome on 14.23").** That
+> guard only fires when an offsets file for the UA's firmware *exists* but carries a different
+> `OFFSETS.firmware`. On a firmware with **no** offsets file the loader never reaches it:
+> `main.js:81` requests `src/firmware/offsets/<fw>.js`, the host answers `404`, and
+> `load_script` rejects at `main.js:64` with `Failed to load script: …`. Also, the `Agent:`
+> line is **not** host-visible on that path: `version.init()` logs it at `core.js:176`, but
+> `logger` only forwards to the host when `beacon()` is defined (`core.js:31-35`), and
+> `beacon()` is defined in `webkit/arw.js:1475`, which loads at `main.js:96` — after the
+> offsets load that fails. The `404` request line is the only host-side firmware attribution.
+
 **Offsets exist only for 13.60 / 14.00 / 14.10.** Code-exec is *proven* on 14.00. Testing
 14.22/14.23 code-exec would first need a new offsets+calibration file pair (out of scope for
 a guided run; it needs John's own legally-obtained dump).
@@ -142,9 +152,59 @@ prediction · marker to capture · outcome → grade**. John runs; you interpret
 ### Phase A — Setup & connectivity sanity
 1. John records the console's exact firmware and the LAN URL. Do not infer 14.00 offsets from the 14.22 ELF.
 2. Start the host: `python exploit/host/host.py --log --port 8443 --ip <LAN_IP>` (or `--port 443 --dns` for the Guide route). Keep the terminal open.
-3. Load the entrypoint in the PS5 browser.
+3. Load the entrypoint in the PS5 browser. **The entrypoint path is `/document/en/ps5/`, not `/`** (direct LAN: `https://<LAN_IP>:8443/document/en/ps5/`; DNS route: open the User's Guide, which requests that path on `manuals.playstation.net`). *[corrected 2026-12-12]*
 4. **Confirm connectivity before anything else:** the host terminal must show a `page_load`, then a `BOOT` beacon. If `page_load` but no `BOOT` → script-load/exec failure (check firmware request + JS errors). If neither → LAN/DNS/TLS problem.
-5. **Confirm firmware:** the `LOG [+] Agent: ...PlayStation 5/<fw>...` line records it. This is the firmware every downstream grade will be attributed to.
+5. **Confirm firmware:** the `LOG [+] Agent: ...PlayStation 5/<fw>...` line records it. This is the firmware every downstream grade will be attributed to. **On a firmware without an offsets file this line never reaches the host** — see the outcome note below.
+
+#### Phase A outcome on 14.23 (2026-12-12) — *[added 2026-12-12]*
+
+Run on the DNS route (`--port 443 --dns`), console at `192.168.1.102`, firmware 14.23 (no
+offsets/calibration file in this tree). Raw host stdout:
+`details/console-logs/phaseA_stdout_20261212_1224_fw14.23.txt`.
+
+- **Observed, 4 page loads, identical each time:** `GET /document/en/ps5/ 200` →
+  `src/main.js 200` → `src/core.js 200` → `src/firmware/offsets/14.23.js 404`. Nothing after
+  the `404`: no `BOOT`, no `LOG`, no `Agent:` line.
+- **Stop point:** `main.js:64` (`Failed to load script`), reached from the offsets load at
+  `main.js:81`. It is **not** the `Offsets do not match firmware` throw at `main.js:83`; that
+  string was the prediction in this brief and it was wrong for the no-offsets-file case.
+- **What this shows:** LAN/DNS/TLS route works, the page and loader are served and executed
+  on 14.23, and the loader refuses to proceed on an unsupported firmware. It shows nothing
+  about any later stage on 14.23.
+- **The capture was trimmed before commit:** the shell prompt, `sudo` invocation, password
+  prompt, host banner and the three lines carrying local filesystem paths (16 lines in all) were removed from the
+  top. No request line was altered.
+
+**Grading decision (John) — resolved, see below.** §0 and §5 require a raw beacon log *with the
+`LOG [+] Agent:` line intact*. This run cannot produce one. The firmware is attributed only by
+the console's own request for `offsets/14.23.js` in host stdout. Options:
+1. Accept host stdout with the `404` on `offsets/<fw>.js` as the raw Phase A record **for the
+   unsupported-firmware guard result only**, and say so in §0/§5; or
+2. Keep the rule as written and record this run as `[R]` (reported), with the log committed
+   as supporting material only.
+
+**Decided 2026-12-12 (John): Option 1.** Host stdout with the `404` on `offsets/14.23.js` is
+accepted as the raw Phase A record, **for connectivity and unsupported-firmware guard
+verification only**. No runtime or exploit grade changes, and no `DISCOVERIES.md` row has
+been added. The `Agent:`-line rule in §0/§5 is unchanged for every other phase and for any
+run on a firmware that has an offsets file.
+
+**Phase lettering discrepancy — resolved, see below.** Two conventions are in
+the tree:
+
+| Letter | This brief (§4) | `exploit/host/HOST_SETUP.md:123-131` (run-side) |
+|---|---|---|
+| A | Setup & connectivity | page_load → asset GETs → Agent → first `BOOT` |
+| B | WebKit code-exec re-confirm (T1) | `BOOT` → `ROUNDTRIP_GATE exact=1`, `READER restored=1` |
+| C | Foothold reclaim rate across cold boots (T2/T3) | `PIVOT_POST` → `POC ret` → `VERDICT <PID>` |
+| D | Native syscall batch + UDP exfil (T4) | socket fd → `PHASE_D_CONFIG` → UDP exfil |
+
+A and D agree. The run-side B+C together are this brief's B, and this brief's C (cold-boot
+reclaim rate) has no run-side letter.
+
+**Decided 2026-12-12 (John): this brief's lettering (§4) is canonical.** The table above is
+kept as the mapping to the run-side labels; `HOST_SETUP.md` has not been relettered, so read
+its Phase B/C as sub-steps of this brief's Phase B.
 
 ### Phase B — WebKit code-exec re-confirm (T1)
 - **Goal:** reproduce `[PROVEN]` getpid code-exec on John's own unit (and, if on 14.10, extend the grade to 14.10).
@@ -186,7 +246,7 @@ prediction · marker to capture · outcome → grade**. John runs; you interpret
 ## 5. Capturing & committing results (the only path to a grade upgrade)
 
 For every run John keeps:
-1. Save the raw `--log` beacon file as `details/console-logs/beacons_<YYYYMMDD>_<HHMMSS>.log`, **with the `LOG [+] Agent:` firmware line intact**.
+1. Save the raw `--log` beacon file as `details/console-logs/beacons_<YYYYMMDD>_<HHMMSS>.log`, **with the `LOG [+] Agent:` firmware line intact**. (Unsupported-firmware runs cannot emit that line — for those, host stdout showing the `404` on `offsets/<fw>.js` is accepted for Phase A connectivity/guard verification only, see §4 "Phase A outcome on 14.23".)
 2. For Phase D, also save the `udp_analyzer.py` output / pcap.
 3. Record the screen observation (notification / OOM dialog / reload / freeze / restart) — a notification proves only that the relevant userland path was reached.
 4. Preserve `logs/history/events.jsonl` (append-only).
