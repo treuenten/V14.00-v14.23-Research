@@ -1123,3 +1123,42 @@ run 22 filled a real offline gap (the firing spec the console handoff depends on
 the gate) with a verified tool+test+report. Never fabricate a console result or invent make-work
 to keep the queue alive; if run 23 and one more find nothing genuine, trip the two-empty-run stop
 condition (log, push, PushNotification John, disable `trig_0122USPQjKHiBm1L1aRzvLuc`).
+
+---
+
+## Owner-requested follow-ups — 2026-12-12 (post run 22, interactive)
+
+Two owner requests while John was piping the handoff into a separate guiding session. Both
+offline, both gated green, no console contact, no live-chain behaviour change.
+
+**(1) Console handoff updated to point at the pinned AF_ROUTE spec** (commit `59faa128`). Run 22's
+`AFROUTE_FIRING_RECIPE_SPEC` + tool made the handoff's Phase-E / T5 stale (they told the guiding
+session to fetch reporter bytes via `gh api` from the out-of-scope repo). Added dated 2026-12-12
+notes to the header, scaffolding list, T5, Phase E and the Appendix pointing at the committed
+offline spec, keeping the honest "applying it to the live `kernel_kaslr_leak` is still
+console-gated" framing. Doc-only; rva stayed 28/0/12/6; full gate green both pythons; pushed.
+
+**(2) Trimmed Phase-D payload prepared** (commit `329bcfef`). The guiding session's intake asked
+whether `payload.js` is a clean socket/sendto/nanosleep batch. Read the committed file: it is the
+"RAGE" batch (mmap-RWX-at-fixed-addr → self-written SGDT execute → GDT gadgets, *then* the
+syscalls; sendto sprayed to a hard-coded target) — has socket/sendto/nanosleep and no IPMI-622,
+but is **not** a clean Phase-D test. Rather than edit the live chain (behaviour change,
+console-dependent — declined per rule 3), added a **staged, inert** alternate:
+`exploit/poc/payload_phase_d_min.js` — strict subset (socket 97 → sendto 133×N → nanosleep 240),
+no mmap/SGDT/GDT/IPMI, no load-gadget dependency, configurable exfil target (`PHASE_D_CONFIG`).
+Not wired in (host serves `document/en/ps5/src/poc/payload.js`; this is the source-of-record
+sibling, inert until a human swaps it in). `socket` is the first POC call so the `POC ret=` beacon
+reports the fd → doc explains the two-run fd convergence (batch model can't capture the fd at
+build time). Added `tools/test_payload_phase_d_min.py` (static + Node-backed: built list is
+exactly `[97,133…,240]`, every call via the syscall wrapper, sockaddr tracks config, no
+mmap/IPMI/gadget token), registered in the gate; `findings/PHASE_D_MIN_PAYLOAD_2026-12-12.md`
+(usage, grade it can move, honest framing); dated pointer in the handoff's Phase-D precondition.
+Example IPs use RFC 5737 (203.0.113.x). Gate: verify_offline **687** OK py3.10 (skipped=6) /
+py3.11 (skipped=8); meta OK both; new test 6/6 both; scrub clean; rva 28/0/12/6; afroute 26/26;
+readme/discoveries(88)/link/symbol/name-addr rc=0. Pushed.
+
+**For run 23 (unchanged plan):** normal sync; captures (if John commits console logs) take
+priority — incl. now a clean Phase-D capture using `payload_phase_d_min.js` to move claim C, and
+a `0x1f0/0x41` capture to take AF_ROUTE 14.00 S→[M]. Else the remaining GATED offline item is the
+**IPMI-622 ABI** correction (same "pin offline, don't change live behaviour" shape). Counter still
+**0** (these were substantial owner-requested deliverables).
