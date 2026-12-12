@@ -1,6 +1,8 @@
 # Console Test Handoff — guided on-device testing (14.00 / 14.10)
 
-**Date:** 2026-12-11
+**Date:** 2026-12-11 · **Updated 2026-12-12:** the AF_ROUTE firing-recipe spec is now pinned
+offline (scaffolding list + T5 / Phase E below) — the guiding session no longer fetches reporter
+bytes from an out-of-scope repo; applying it to the live code stays GATED.
 **Purpose:** a self-contained brief for a **new session** to guide the repo owner (John)
 through running the exploit chain on his **own** PS5 hardware and grading the results
 honestly. Built entirely offline from the committed tree; every file:line in the Appendix
@@ -12,6 +14,7 @@ This brief sits on top of the existing scaffolding — it does not replace it:
 - `POCs/06-webkit-codeexec-14.00.md` — the canonical "clean 14.00 run" beacon sequence.
 - `findings/kernel/kernel_rw_gap_audit_2026-12-05.md` — the kernel read/write evidence gates.
 - `findings/README_CLAIMS_AUDIT_2026-12-11.md` + `tools/readme_claims_audit.py` — the graded claim inventory this brief is prioritised from.
+- `findings/AFROUTE_FIRING_RECIPE_SPEC_2026-12-12.md` + `tools/afroute_firing_recipe_crosscheck.py` — **[added 2026-12-12]** the AF_ROUTE firing-recipe request layout / over-read geometry / slide arithmetic, pinned offline with a gate test (26/26). Use this for Phase E instead of live-fetching reporter bytes.
 
 ---
 
@@ -122,7 +125,7 @@ Not every route is in a runnable state in the committed tree. Be honest with Joh
 - **T4 Native syscalls beyond getpid** (claim C, currently REFUTED-as-PROVEN): `socket`/`sendto` UDP exfil / `nanosleep` via `exploit/poc/payload.js`, received by `exploit/host/udp_analyzer.py`. Note: the `mmap` RWX line conflicts with the repo's own W^X findings — a real upgrade needs the committed return value **and** evidence the RWX page executed (SGDT), not just a return.
 
 **Tier 3 — NOT runnable as shipped; needs offline code reconstruction first (documented-not-fixed, John's rule):**
-- **T5 AF_ROUTE KASLR leak.** The shipped `kernel_kaslr_leak` builds the **non-firing** request: `HDR_SIZE=92`, normal DST `sa_len=28`, `rtm_addrs=0x59` (D14, `EXPLOIT_CODE_REVIEW_2026-12-11.md:390-412`). Running it reproduces "no `KPTR@` → `kaslr=none`" (exactly what the one committed run `beacons_20261204_185302.log:1361` shows). The **firing recipe** is `HDR=0x98` (152), **oversized DST `sa_len=0x58`**, `rtm_addrs=0x41` (DST|AUTHOR only) — a behaviour-changing reconstruction (request layout **and** reply-decode offset **and** per-firmware RVAs) whose correctness itself needs console iteration. **Do not present a shipped-build "no kptr" as disproof of the leak.**
+- **T5 AF_ROUTE KASLR leak.** The shipped `kernel_kaslr_leak` builds the **non-firing** request: `HDR_SIZE=92`, normal DST `sa_len=28`, `rtm_addrs=0x59` (D14, `EXPLOIT_CODE_REVIEW_2026-12-11.md:390-412`). Running it reproduces "no `KPTR@` → `kaslr=none`" (exactly what the one committed run `beacons_20261204_185302.log:1361` shows). The **firing recipe** is `HDR=0x98` (152), **oversized DST `sa_len=0x58`**, `rtm_addrs=0x41` (DST|AUTHOR only) — a behaviour-changing reconstruction (request layout **and** reply-decode offset **and** per-firmware RVAs) whose correctness itself needs console iteration. **Do not present a shipped-build "no kptr" as disproof of the leak.** **[update 2026-12-12]** The firing-recipe *spec* (request layout, over-read geometry, slide arithmetic) is now pinned offline in `findings/AFROUTE_FIRING_RECIPE_SPEC_2026-12-12.md`, gated by `tools/afroute_firing_recipe_crosscheck.py` (26/26) — so the reconstruction has an authoritative, self-contained reference. What is still **not** done (and stays console-gated) is applying it to the live `kernel_kaslr_leak`.
 - **T6 Kernel R/W** (IPv6 pktopts / pipe-upgrade / IPMI H5 / AIO). All gates empty (`findings/kernel/kernel_rw_gap_audit_2026-12-05.md:12-13`). That audit also finds the committed `exploit/poc/payload.js` syscall-622 (IPMI) argument layout **wrong** and describes a corrected batch that has **never run**. Note: the audit's `kernel-exploits/…` and `scripts/…` paths refer to John's host-side copy (`F:\zigexploit`); in **this** repo those analysis docs live under `findings/kernel/`, and the staged `staged_ipmi_abi_probe.js` / `check_poc.js` are **not committed here**. In the one committed run, `native_call` probes returned `NATIVE_RETURN_ADDRESS` and the R/W chain was `KRW_SKIP`ped. These need offline work before a console run is meaningful.
 
 **Implication:** a productive guided session today is Tiers 1–2. Tiers 3 are gated behind
@@ -166,8 +169,8 @@ prediction · marker to capture · outcome → grade**. John runs; you interpret
 - **Outcome → grade:** a committed capture that shows **both** a logged return slot per call **and** the UDP datagrams received upgrades claim C from REFUTED to `[PROVEN]/[M]` for those specific syscalls — the single largest grade movement available. `mmap` RWX additionally requires the returned fixed RWX address **and** proof SGDT executed from it (and forces reconciling the W^X finding). A bare return of `1` (e.g. `notify`) is **not** proof.
 
 ### Phase E — (GATED) AF_ROUTE KASLR leak — only after the firing-recipe build
-- **Do not run with shipped `kernel.js`** (it builds the non-firing request; see T5). First, an offline session must build the firing recipe (`HDR=0x98`, oversized DST `sa_len=0x58`, `rtm_addrs=0x41`) with a repro + review, per John's rules.
-- **Then — goal:** move the 14.00 leak from grade S / `[R]` (boot A, reporter bytes fetched via `gh api`) to `[M]/[PROVEN]` with the **first committed console capture** of the firing recipe.
+- **Do not run with shipped `kernel.js`** (it builds the non-firing request; see T5). First, an offline session must build the firing recipe (`HDR=0x98`, oversized DST `sa_len=0x58`, `rtm_addrs=0x41`) with a repro + review, per John's rules. **[update 2026-12-12]** The spec is now pinned offline — `findings/AFROUTE_FIRING_RECIPE_SPEC_2026-12-12.md` + `tools/afroute_firing_recipe_crosscheck.py` — so build from that (no `gh api` fetch needed); what remains is wiring it into the live code, which stays console-gated.
+- **Then — goal:** move the 14.00 leak from grade S / `[R]` (boot A; the recipe's structural facts are now pinned offline, no network, in `afroute_firing_recipe_crosscheck.py`) to `[M]/[PROVEN]` with the **first committed console capture** of the firing recipe.
 - **Actions:** run across **≥5 genuine cold boots**.
 - **Pre-registered prediction** (`verify_1400_api.js:64-66`, `KASLR_OFFSETS_POINTERS_GUIDE.md:148-164`): kernel pointers land at reply offsets `+0x110/+0x138/+0x170/+0x180` with low16 `3db7/d910/c310/8650` identical across boots; each boot yields a different **page-aligned** slide; `KRW_KASLR KBASE=...|via=chkguard` with `(kbase & 0xFFFF)==0`. The `__stack_chk_guard` anchor is at unslid RVA `0x394C310` (low32 `0x83b5c310`, text base low32 `0x80210000`); the runtime derives `slide = leaked_ptr − unslid_guard`, `kbase = text_base + slide`, and uses `(kbase & 0xFFFF)==0` as the self-validation gate. The exact literals and derivation are in `exploit/native/kernel.js:729-763` and `kernel-recon/KASLR_OFFSETS_POINTERS_GUIDE.md:160-164`.
 - **Outcome → grade:** one committed firing boot = `[M]/[PROVEN]` for that boot's per-boot slide leak; ≥5 committed cold boots with uniform low16 + consistent cross-site slide promotes the "five-boot reproducibility / page-aligned slide" claim from `[R]` to `[M]`. It does **not** give kernel R/W, does **not** give an absolute base (still needs per-firmware RVAs the repo does not hold), and remains distinct from CVE-2026-3038.
@@ -242,6 +245,7 @@ KASLR / kernel R/W: `exploit/native/kernel.js:1110,163,277,313,329,408,419,723,7
 `findings/kernel/kernel_rw_gap_audit_2026-12-05.md:12-13` (read/write gates);
 `details/console-logs/beacons_20261204_185302.log:1361` (`kaslr=none` committed failure);
 `findings/ISSUE_357_1400_RTM_GET_VERDICT_2026-12-11.md` (grade S boot A);
+`findings/AFROUTE_FIRING_RECIPE_SPEC_2026-12-12.md` + `tools/afroute_firing_recipe_crosscheck.py` (firing-recipe spec pinned offline);
 `kernel-recon/KASLR_OFFSETS_POINTERS_GUIDE.md:148-164`.
 
 Grades / inventory: `README.md:21-30,39-53,62-64,91-92`;
