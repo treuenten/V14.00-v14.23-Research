@@ -1236,3 +1236,25 @@ committed; or audit another decomp'd handler cited loosely in findings). If run 
 empty and no fresh offline item is worth real work, that is the **first** of the two consecutive
 empty runs toward the stop condition. Counter **0 → treat run 24 as the gate**: substantial work
 was done this run.
+
+### Correction — 2026-12-12 (entry page recovered; host built on the Mac)
+
+Supersedes the claim above (this entry, and `exploit/host/HOST_SETUP.md`) that
+`index.html` was "geometry-calibrated", "present only in his host-side working copy", and
+could not be fabricated. **Both wrong.** (1) The page is a ~1 KB bootstrap — a
+`<pre id="console">` plus a `<script>` that loads `src/main.js`; the `earlyStringIdx=670`
+geometry is computed in the JS (`main.js` + `firmware/calibration/*`), not the HTML. (2) A
+verified public copy exists in `Andrew-dll/galberik-userland` (MIT; `document/en/ps5/index.html`,
+sha256 `acbcf82928ebd26f…`). The old Windows working copy (`F:\zigexploit\zig-userland`) is gone,
+but nothing was lost.
+
+Built and validated the Mac host offline at `~/ps5-host` (session attached to the Mac via Remote
+Control): this fork's `exploit/` chain at `e1d3be68` as `document/en/ps5/src/` + galberik's
+`index.html` loader + the fork's `host.py`/`deploy_payload.py`/`udp_analyzer.py`. All 28 files
+byte-for-byte identical to the in-container staging (sha256 manifest matched); every served `.js`
+`node --check` OK; all host `.py` `py_compile` OK; `host.py` served every path HTTP 200 on loopback
+under a fresh `CN=manuals.playstation.net` cert; `deploy_payload.py` dry-run resolved source→target
+and passed its syntax gate. No console contact, no fabricated captures. The public-repo survey also
+found `MotoSquid/PS5-14.00-Kernel-Research` (galberik-derived, userland + probe harness, no kernel
+R/W); no public repo ships a served tree containing the kernel natives (`kernel/kprobe/krecon.js`
+are source-only, in `exploit/`).
