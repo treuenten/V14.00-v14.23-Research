@@ -1048,3 +1048,78 @@ captures arrive: build the AF_ROUTE **firing recipe** (D14) and correct the **IP
 documented-not-run until a console confirms, per John's rules. **Counter after run 21: still
 0** — run 21 produced a substantial, verified deliverable the owner asked for. Never fabricate
 a console result or invent make-work to keep the queue alive.
+
+---
+
+## Run 22 — 2026-12-12 (AF_ROUTE KASLR firing recipe pinned offline — D14)
+
+**Sync.** origin `claude/quirky-hamilton-si5hh5` == `2b6ad6fe` and `upstream/master` ==
+`e7f02fe5`, both unchanged since run 21; nothing to merge; working tree clean. No console
+captures arrived, so per the run-21 next step this was an offline run on a GATED item.
+
+**Chose D14 (AF_ROUTE firing recipe) and scoped it to the one offline-legal shape.** Rebuilding
+the live `kernel_kaslr_leak` to fire is console-dependent (document-not-fix, John's rule 3), so
+I did **not** touch exploit code. The genuine offline gap I found on investigation: the only
+executable checks of the firing recipe (`tools/tests/verify_1400_api.js`, `echo_boundary.js`)
+fetch sanechkin79's bytes **live** from the out-of-scope `ZigZagBoi1/PS5-14.10-Research` repo
+plus a Windows host log — so neither runs in CI nor from an offline session, and the recipe the
+console handoff's **Phase E** depends on was unpinned in the offline gate. Filled it with a
+self-contained consistency axis (same shape as run 20's `rva_base_crosscheck`).
+
+**Method.** Read the byte-verified sources (`findings/ISSUE_357_1400_RTM_GET_VERDICT_2026-12-11.md`,
+`verify_1400_api.js`, `findings/kernel/af_route_leak_status.md`, SESSION §16.4/§16.15/§16.20),
+then **independently recomputed every arithmetic constant** (implied RVAs, inter-site deltas,
+uniform cross-build delta, per-boot reconstruction, over-read geometry) in a scratch script
+before pinning it — all matched exactly.
+
+**Deliverables (commit `b4f6e97c`, 7 files +603).**
+- `tools/afroute_firing_recipe_crosscheck.py` (`--check`/`--report`, 26 checks): reconstructs the
+  firing-recipe REQUEST from the documented field map (structural only — undocumented header/pad
+  bytes are filler, so its SHA-256 is **not** the recipe's; the two real SHA-256s are pinned as
+  provenance strings), asserts the over-read geometry (reply len 0x1c8; `rtm_addrs` algebra
+  0x47==0x41|GW|NETMASK; 28-byte echo from +0xc8 → kernel data +0xe4, with the qword-aligned
+  +0xe0 "mixed" reconciliation; four sites 8-aligned in `[0xe4,0x1c8)`), the slide arithmetic
+  (boot-A implied RVAs 0x9e3db7/0x277d910/0x3b5c310/0xd08650; slide-independent inter-site deltas
+  0x1d99b59/0x13dea00/0x324899; low16 3db7/d910/c310/8650; uniform 14.10−14.00 bootA = +0x46690000;
+  per-boot A–E reconstruction), and a **doc-sync guard** (every canonical qword low32 + both
+  SHA-256s still present in the committed evidence files).
+- `tools/test_afroute_firing_recipe_crosscheck.py` (19 tests; expected values restated
+  independently of the tool's constants), registered in the gate (SAFE_TEST_MODULES + expected
+  tuple, sorted between `test_abi_constants` and `test_analyze_oracle_scan`).
+- `findings/AFROUTE_FIRING_RECIPE_SPEC_2026-12-12.md` (report; embeds `summary()` verbatim for a
+  report-sync test; firing-vs-non-firing table, geometry, slide arithmetic, honest grade, the
+  offline↔console boundary).
+- Dated cross-reference notes in `EXPLOIT_CODE_REVIEW` (D14) and `af_route_leak_status.md`.
+
+**Grade kept honest throughout:** 14.00 boot A = **S** (sanechkin79 #357 bytes byte-verified
+offline; not [M]/PROVEN — no local console capture); boots B–E / "five cold boots" / absolute
+slides = **[R]** (B–E arithmetic only, no reply hex); 14.10 = **[M]** upstream bench, not
+reproduced here. Read-only per-boot slide, **not** an absolute base, **not** kernel R/W, distinct
+from CVE-2026-3038. One test bug caught and fixed before commit: the doc-sync *test* over-specified
+*where* the full 64-hex SHAs live (verdict doc has only truncated SHAs; the full ones are in
+`verify_1400_api.js`) — the tool itself searches across all evidence files and was correct.
+
+**One regression watched:** the new report doc introduces no in-window (14.22) absolute — the
+canonical qwords have low32 ≥ 0x8c…, above the `rva_base_crosscheck` window top 0x85000000 — so
+that tool stays **28/0/12/6** (confirmed after). 
+
+**Gate (all green, both pythons).** verify_offline **681** OK py3.10 (skipped=6) / py3.11
+(skipped=8); `test_offline_verification` OK both; afroute `--check` 26/26; rva_base_crosscheck
+`--check` 28/0/12/6; readme / discoveries (88 rows, unchanged) / link / kernel-symbol / name-addr
+audits rc=0; scrub `--staged` clean. **Pushed** to `origin/claude/quirky-hamilton-si5hh5`.
+
+**Exact next step for run 23.** Normal sync first (origin + upstream master). If the owner reports
+back with committed beacon logs, the captures take priority: (a) ingest a new getpid capture →
+re-confirm/extend [PROVEN]; (b) settle claim G's reclaim-rate wording from a committed cold-boot
+log; (c) move claim C rows on a committed UDP-exfil capture; or, now that the AF_ROUTE firing
+spec is pinned, (d) if a committed `0x1f0/0x41` fork capture arrives, upgrade the 14.00 lane S→[M]
+and run `afroute_firing_recipe_crosscheck` against the real bytes. If no captures arrive, the
+remaining GATED offline item is the **IPMI-622 ABI** correction (`findings/kernel/
+kernel_rw_gap_audit_2026-12-05.md`:28-32; the staged `staged_ipmi_abi_probe.js` is host-copy-only)
+— document the correct ConnectRequest ABI offsets with a Node/py repro + regression test, minimal
+diff, documented-not-run until a console confirms, per John's rules; the same "pin the spec
+offline, don't change live behaviour" shape worked well here. **Counter after run 22: still 0** —
+run 22 filled a real offline gap (the firing spec the console handoff depends on was unpinned in
+the gate) with a verified tool+test+report. Never fabricate a console result or invent make-work
+to keep the queue alive; if run 23 and one more find nothing genuine, trip the two-empty-run stop
+condition (log, push, PushNotification John, disable `trig_0122USPQjKHiBm1L1aRzvLuc`).
