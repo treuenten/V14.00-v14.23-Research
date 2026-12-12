@@ -1206,6 +1206,27 @@ Gate: `verify_offline` **699** OK on py3.10 (skipped=6) and py3.11 (skipped=8); 
 new test **12/12** both (Node case included); scrub `--staged` clean; `ipmi_abi/link/readme-claims/
 discoveries/kernel-name-addr/rva(28/0/12/6)/afroute(26/26)` all rc=0. Pushed `b1a42aa3`.
 
+### Owner-requested follow-up — 2026-12-12 (interactive, post run 23)
+
+John is setting up his Mac as the exploit host so the separate guiding session can run
+Phase A–D with no file shuffling. Established offline (no console, no Mac attached) that this
+research fork contains every served chain `.js` (1:1 `exploit/` ↔ `document/en/ps5/src/`), plus
+`logger` (core.js) and the `beacon`/`flush_beacons` transport (arw.js); `host.py` auto-generates
+its cert and auth is off by default. The **one** piece missing from the fork is the entry page
+`document/en/ps5/index.html` — geometry-calibrated (earlyStringIdx=670), present only in his
+host-side working copy (`zig-userland`/`galberik-userland`). Did **not** fabricate it (honesty /
+geometry risk); John chose "use my existing Mac copy," so the Mac host = his working copy + the
+committed Phase-D payload.
+
+Delivered (commit `bc06bc4a`): remade `exploit/host/deploy_payload.py` cross-platform
+(pathlib/argparse, no Windows `F:\` paths) — one command drops `payload_phase_d_min.js` into the
+working copy's webroot, with `--phase-d/--rage/--src`, `--webroot`/auto-detect, timestamped
+backup, `node --check`, `--dry-run`; `tools/test_deploy_payload.py` (18 tests, in the gate both
+lists); `exploit/host/HOST_SETUP.md` (macOS/Linux flow + Phase A–D expectations). Offline only
+(moves files + syntax-checks; never starts the host or contacts a console). Gate: verify_offline
+**717** OK py3.10 (skip 6) / py3.11 (skip 8); meta OK both; new test 18/18 both; scrub clean;
+link/readme/discoveries/symbol/ipmi_abi rc=0. Pushed.
+
 **For run 24:** normal sync; console captures (clean Phase-D via `payload_phase_d_min.js` for
 claim C; `0x1f0/0x41` for AF_ROUTE 14.00 S→[M]) take priority if John commits any. With AF_ROUTE,
 Phase-D payload, and now the IPMI-622 ABI all pinned offline, the named GATED offline backlog is
